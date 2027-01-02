@@ -1,6 +1,5 @@
 import { defineConfig } from "wxt";
 import { fileURLToPath } from "node:url";
-import { webAccessibleDictionaryAssetPaths } from "./modules/dictionary-assets";
 import { replaceGlobalRootFallback } from "./modules/global-root-fallback";
 
 export default defineConfig({
@@ -54,11 +53,5 @@ export default defineConfig({
           },
         }
       : {}),
-    web_accessible_resources: [
-      {
-        resources: ["dict/*", ...webAccessibleDictionaryAssetPaths],
-        matches: ["<all_urls>"],
-      },
-    ],
   }),
 });

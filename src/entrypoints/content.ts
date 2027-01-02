@@ -112,23 +112,31 @@ export default defineContentScript({
       return { wordEntry: response.wordEntry, kanjiEntries: response.kanjiEntries };
     }
 
+    const wordEntryCache = new Map<string, Promise<boolean>>();
     const annotator = createAnnotator(getTokenizer, {
       isActive: () => enabled,
       getReadingScript: () => appearance.readingScript,
       deferOffscreen: true,
-      hasWordEntry: async (word) => {
-        try {
-          const result = await lookupDictionaryRemote({
-            word,
-            baseText: word,
-            script: appearance.readingScript,
-            wantsKanji: false,
-          });
-          return result.wordEntry !== null;
-        } catch (err) {
-          console.warn("[ygana]", err);
-          return false;
-        }
+      hasWordEntry: (word) => {
+        const cached = wordEntryCache.get(word);
+        if (cached) return cached;
+        const lookup = (async () => {
+          try {
+            const result = await lookupDictionaryRemote({
+              word,
+              baseText: word,
+              script: appearance.readingScript,
+              wantsKanji: false,
+            });
+            return result.wordEntry !== null;
+          } catch (err) {
+            wordEntryCache.delete(word);
+            console.warn("[ygana]", err);
+            return false;
+          }
+        })();
+        wordEntryCache.set(word, lookup);
+        return lookup;
       },
     });
     const tooltip = createDictionaryTooltip({
@@ -138,11 +146,13 @@ export default defineContentScript({
       getReadingScript: () => appearance.readingScript,
       getContextSentence: (ruby) => extractContextSentence(ruby, document),
       getSource: () => ({ title: document.title, url: location.href }),
-      onLookup: (lookup, hoveredAt) => {
-        void vocabularyStore.recordLookup(lookup, hoveredAt).catch((err: unknown) => {
-          console.warn("[ygana]", err);
-        });
-      },
+      onLookup: browser.extension.inIncognitoContext
+        ? undefined
+        : (lookup, hoveredAt) => {
+            void vocabularyStore.recordLookup(lookup, hoveredAt).catch((err: unknown) => {
+              console.warn("[ygana]", err);
+            });
+          },
       isSaved: (word, reading) => vocabularyStore.isSaved(word, reading),
       saveLookup: (lookup, hoveredAt, decision) =>
         vocabularyStore.saveWord(

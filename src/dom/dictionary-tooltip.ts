@@ -1,12 +1,5 @@
 import type { ReadingScript, TooltipPlacement } from "../core/appearance";
-import {
-  lookupKanjiEntries,
-  lookupWordEntry,
-  type KanjiDictionary,
-  type KanjiLookupEntry,
-  type WordDictionary,
-  type WordLookupEntry,
-} from "../core/dictionary";
+import type { KanjiLookupEntry, WordLookupEntry } from "../core/dictionary";
 import type { DictionaryLookupQuery, DictionaryLookupResult } from "../core/dictionary-lookup";
 import type {
   DuplicateDecision,
@@ -22,9 +15,7 @@ const TOOLTIP_CLASS = "ygana-dictionary-tooltip";
 const TOOLTIP_ATTRIBUTE = "data-ygana-tooltip";
 
 interface DictionaryTooltipOptions {
-  getDictionary?: () => Promise<KanjiDictionary>;
-  getWordDictionary?: () => Promise<WordDictionary>;
-  lookupDictionary?: (query: DictionaryLookupQuery) => Promise<DictionaryLookupResult>;
+  lookupDictionary: (query: DictionaryLookupQuery) => Promise<DictionaryLookupResult>;
   getReadingScript: () => ReadingScript;
   getShowIndividualKanji: () => boolean;
   getTooltipPlacement?: () => TooltipPlacement;
@@ -458,53 +449,25 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     const wantsKanji = options.getShowIndividualKanji() && containsKanji(baseText);
     let wordEntry: WordLookupEntry | null = null;
     let kanjiEntries: KanjiLookupEntry[] = [];
-    if (options.lookupDictionary) {
-      try {
-        const result = await options.lookupDictionary({
-          word: rubyWordText(ruby, baseText),
-          baseText,
-          script,
-          wantsKanji,
-        });
-        if (token !== showToken) return;
-        if (!ruby.isConnected) {
-          activeRuby = null;
-          return;
-        }
-        wordEntry = result.wordEntry;
-        kanjiEntries = result.kanjiEntries;
-      } catch (err: unknown) {
-        if (token !== showToken) return;
-        console.warn("[ygana]", err);
-        hide();
-        return;
-      }
-    } else {
-      const [wordResult, kanjiResult] = await Promise.allSettled([
-        options.getWordDictionary ? options.getWordDictionary() : Promise.resolve(null),
-        wantsKanji && options.getDictionary ? options.getDictionary() : Promise.resolve(null),
-      ]);
+    try {
+      const result = await options.lookupDictionary({
+        word: rubyWordText(ruby, baseText),
+        baseText,
+        script,
+        wantsKanji,
+      });
       if (token !== showToken) return;
       if (!ruby.isConnected) {
         activeRuby = null;
         return;
       }
-      if (wordResult.status === "rejected") console.warn("[ygana]", wordResult.reason);
-      if (kanjiResult.status === "rejected") console.warn("[ygana]", kanjiResult.reason);
-      const wordDictionary = wordResult.status === "fulfilled" ? wordResult.value : null;
-      const kanjiDictionary = kanjiResult.status === "fulfilled" ? kanjiResult.value : null;
-      const word =
-        wordDictionary === null
-          ? null
-          : (lookupWordEntry(rubyWordText(ruby, baseText), wordDictionary, script) ??
-            (rubyWordText(ruby, baseText) === baseText
-              ? null
-              : lookupWordEntry(baseText, wordDictionary, script)));
-      wordEntry = word;
-      kanjiEntries =
-        wantsKanji && kanjiDictionary !== null
-          ? lookupKanjiEntries(baseText, kanjiDictionary, script)
-          : [];
+      wordEntry = result.wordEntry;
+      kanjiEntries = result.kanjiEntries;
+    } catch (err: unknown) {
+      if (token !== showToken) return;
+      console.warn("[ygana]", err);
+      hide();
+      return;
     }
     if (!wordEntry && kanjiEntries.length === 0) {
       hide();

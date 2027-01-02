@@ -5,6 +5,7 @@ import { APPEARANCE_KEY } from "../../src/core/appearance";
 import type { Token } from "../../src/core/annotate";
 import type { JapaneseTokenizer } from "../../src/core/tokenizer";
 import type { KanjiDictionary, WordDictionary } from "../../src/core/dictionary";
+import { DICTIONARY_LOOKUP_MESSAGE } from "../../src/core/dictionary-lookup";
 
 const loadTokenizer = vi.fn();
 const loadKanjiDictionary = vi.fn();
@@ -463,5 +464,63 @@ describe("content dictionary tooltip", () => {
         }),
       ],
     });
+  });
+
+  it("caches kana word dictionary answers within the page", async () => {
+    const send = vi.spyOn(fakeBrowser.runtime, "sendMessage");
+    document.body.innerHTML =
+      "<p>今日はする天気ですね。</p><p>今日はする天気ですね。</p><p>今日はする天気ですね。</p>";
+    startContent();
+    await settle();
+
+    expect(document.querySelectorAll("span.ygana-kana")).toHaveLength(3);
+    const kanaLookups = send.mock.calls.filter((call) => {
+      const message = call[0] as {
+        type?: string;
+        word?: string;
+        wantsKanji?: boolean;
+      } | null;
+      return (
+        message?.type === DICTIONARY_LOOKUP_MESSAGE &&
+        message.word === "する" &&
+        message.wantsKanji === false
+      );
+    });
+    expect(kanaLookups).toHaveLength(1);
+  });
+
+  it("skips automatic history in private windows but still allows manual saves", async () => {
+    Object.defineProperty(fakeBrowser.extension, "inIncognitoContext", {
+      configurable: true,
+      value: true,
+    });
+    try {
+      document.title = "Private page";
+      document.body.innerHTML = "<p>今日はいい天気ですね。</p>";
+      startContent();
+      await settle();
+
+      const ruby = document.querySelector<HTMLElement>("ruby.ygana-ruby");
+      if (!ruby) throw new Error("missing ruby");
+      ruby.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+      await settle();
+
+      expect((await fakeBrowser.storage.local.get("vocabulary")).vocabulary).toBeUndefined();
+
+      tooltipElement()?.querySelector<HTMLButtonElement>(".ygana-dictionary-save")?.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await settle();
+
+      const stored = await fakeBrowser.storage.local.get("vocabulary");
+      expect(stored.vocabulary).toMatchObject({
+        history: [],
+        saved: [expect.objectContaining({ word: "今日", reading: "きょう" })],
+      });
+    } finally {
+      Object.defineProperty(fakeBrowser.extension, "inIncognitoContext", {
+        configurable: true,
+        value: false,
+      });
+    }
   });
 });

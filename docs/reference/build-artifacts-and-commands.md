@@ -47,7 +47,7 @@ All artifacts are written under `.output/`. This table is the canonical list of 
 | Artifact | Producer | Meaning |
 | --- | --- | --- |
 | `.output/firefox-mv3/` | WXT build tasks | Unpacked Firefox MV3 extension with the bundled kuromoji dictionary, KANJIDIC2 and JMdict payloads, and dictionary notices. |
-| `.output/chrome-mv3/` | `task build:chrome` / `task package:chrome` | Unpacked Chrome MV3 extension with no Gecko-only manifest fields and the same dictionaries, notices, permissions, and web-accessible resources as Firefox. |
+| `.output/chrome-mv3/` | `task build:chrome` / `task package:chrome` | Unpacked Chrome MV3 extension with no Gecko-only manifest fields and the same dictionaries, notices, permissions, and no web-accessible resources as Firefox. |
 | `.output/ygana-<version>-firefox.zip` | `wxt zip` / `task package` | Unsigned Firefox build archive uploaded by CI. |
 | `.output/ygana-<version>-chrome.zip` | `task package:chrome` | Verified unsigned Chrome build archive uploaded by CI; not a signed GitHub Release file yet. |
 | `.output/ygana-<version>-sources.zip` | `wxt zip` / `task package` | Source archive for AMO source review. |

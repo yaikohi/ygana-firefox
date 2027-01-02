@@ -87,6 +87,13 @@ const dictionary: Record<
     ["の", "ノ"],
     ["テスト", "テスト"],
   ],
+  "この天気ですね。": [
+    ["この", "コノ"],
+    ["天気", "テンキ"],
+    ["です", "デス"],
+    ["ね", "ネ"],
+    ["。", "。"],
+  ],
   人気: [["人気", "ニンキ"]],
   人気のテスト: [
     ["人気", "ニンキ"],
@@ -340,6 +347,20 @@ describe("annotator", () => {
     const rubies = [...document.querySelectorAll("ruby.ygana-ruby")];
     expect(rubies.map((r) => r.firstChild?.textContent)).toEqual(["今日", "天気"]);
     expect(baseText(document.getElementById("target")!)).toBe("今日はいい天気ですね。");
+  });
+
+  it("re-annotates a paragraph starting with kana after generated ruby is removed", async () => {
+    document.body.innerHTML = "<p id='target'>この天気ですね。</p>";
+    const annotator = setup();
+    await annotator.processRoots([document.body]);
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(1);
+
+    annotator.removeAnnotations(document.body);
+    await annotator.processRoots([document.body]);
+
+    const rubies = [...document.querySelectorAll("ruby.ygana-ruby")];
+    expect(rubies.map((r) => r.firstChild?.textContent)).toEqual(["天気"]);
+    expect(baseText(document.getElementById("target")!)).toBe("この天気ですね。");
   });
 
   it("makes only Ygana ruby keyboard-focusable and leaves site ruby untouched", async () => {

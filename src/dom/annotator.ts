@@ -229,11 +229,19 @@ export function createAnnotator(
     return groups;
   }
 
-  function replaceWithSegments(node: Text, segments: readonly Segment[]): void {
+  function replaceWithSegments(
+    node: Text,
+    segments: readonly Segment[],
+    flexCache: WeakMap<Element, boolean>,
+  ): void {
     const fragment = document.createDocumentFragment();
-    const wrapper = isFlexOrGridContainer(node.parentElement)
-      ? document.createElement("span")
-      : null;
+    const parent = node.parentElement;
+    let wrap = parent ? flexCache.get(parent) : undefined;
+    if (wrap === undefined) {
+      wrap = isFlexOrGridContainer(parent);
+      if (parent) flexCache.set(parent, wrap);
+    }
+    const wrapper = wrap ? document.createElement("span") : null;
     const container: ParentNode = wrapper ?? fragment;
     if (wrapper) {
       wrapper.className = "ygana-run";
@@ -276,7 +284,11 @@ export function createAnnotator(
     return { group, snapshot, joined };
   }
 
-  async function applyPrepared(prepared: PreparedGroup, tokens: readonly Token[]): Promise<void> {
+  async function applyPrepared(
+    prepared: PreparedGroup,
+    tokens: readonly Token[],
+    flexCache: WeakMap<Element, boolean>,
+  ): Promise<void> {
     const { group, snapshot } = prepared;
     try {
       let hasKanaEntry: ((word: string) => boolean) | undefined;
@@ -311,7 +323,7 @@ export function createAnnotator(
         const node = group[i]!;
         const plan = plans[i];
         if (!plan || node.nodeValue !== snapshot[i]) continue;
-        replaceWithSegments(node, plan);
+        replaceWithSegments(node, plan, flexCache);
       }
     } catch (err) {
       forgetGroup(group, snapshot);
@@ -346,9 +358,10 @@ export function createAnnotator(
           for (const item of prepared) forgetGroup(item.group, item.snapshot);
           return;
         }
+        const flexCache = new WeakMap<Element, boolean>();
         for (let index = 0; index < prepared.length; index++) {
           try {
-            await applyPrepared(prepared[index]!, tokenLists[index] ?? []);
+            await applyPrepared(prepared[index]!, tokenLists[index] ?? [], flexCache);
           } catch (err) {
             console.warn("[ygana]", err);
           }
@@ -452,7 +465,10 @@ export function createAnnotator(
       parent.removeChild(run);
       parents.add(parent);
     }
-    for (const parent of parents) parent.normalize();
+    for (const parent of parents) {
+      parent.normalize();
+      for (const child of parent.childNodes) owned.delete(child);
+    }
   }
 
   function updateReadings(root: ParentNode = document): void {

@@ -1,5 +1,6 @@
 export const VOCABULARY_KEY = "vocabulary";
 export const VOCABULARY_VERSION = 1;
+export const MAX_HISTORY_ENTRIES = 2000;
 
 export type DuplicateDecision = "keep" | "replace" | "cancel";
 
@@ -119,7 +120,7 @@ function parseHistory(value: unknown): HistoryEntry[] {
       sourceUrl: cleanText(item.sourceUrl),
     });
   }
-  return entries;
+  return entries.slice(0, MAX_HISTORY_ENTRIES);
 }
 
 function parseSaved(value: unknown): SavedWord[] {
@@ -240,7 +241,7 @@ export function recordLookup(
   const history = [
     entry,
     ...state.history.filter((item) => vocabularyKey(item.word, item.reading) !== key),
-  ];
+  ].slice(0, MAX_HISTORY_ENTRIES);
   return { ...state, history };
 }
 
@@ -525,17 +526,19 @@ export function emphasizeSentence(sentence: string, word: string): string {
 function formatSource(sourceTitle: string, sourceUrl: string): string {
   const title = normalizeField(sourceTitle);
   const url = normalizeField(sourceUrl);
-  if (title && url) return `${title} — ${url}`;
-  return title || url;
+  if (title && url) return `${escapeHtml(title)} — ${escapeHtml(url)}`;
+  return escapeHtml(title || url);
 }
 
 export function formatTags(state: VocabularyState, word: string, reading: string): string {
-  const names = listsForWord(state, word, reading).map((list) => normalizeField(list.name));
+  const names = listsForWord(state, word, reading).map((list) =>
+    normalizeField(list.name).replace(/\s+/g, "_"),
+  );
   const unique: string[] = [];
   for (const name of names) {
     if (name && !unique.includes(name)) unique.push(name);
   }
-  return unique.join(", ");
+  return unique.join(" ");
 }
 
 export function exportTsv(state: VocabularyState, scope: "all" | string): string {
@@ -549,12 +552,12 @@ export function exportTsv(state: VocabularyState, scope: "all" | string): string
     if (scopedKeys && !scopedKeys.has(key)) continue;
     seen.add(key);
     const fields = [
-      normalizeField(saved.word),
-      normalizeField(saved.reading),
-      normalizeField(saved.meanings.join("; ")),
+      escapeHtml(normalizeField(saved.word)),
+      escapeHtml(normalizeField(saved.reading)),
+      escapeHtml(normalizeField(saved.meanings.join("; "))),
       emphasizeSentence(saved.sentence, saved.word),
       formatSource(saved.sourceTitle, saved.sourceUrl),
-      formatTags(state, saved.word, saved.reading),
+      escapeHtml(formatTags(state, saved.word, saved.reading)),
     ];
     rows.push(fields.join("\t"));
   }

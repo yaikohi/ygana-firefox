@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { KanjiDictionary, WordDictionary } from "../../src/core/dictionary";
+import {
+  lookupDictionaries,
+  type DictionaryLookupQuery,
+  type DictionaryLookupResult,
+} from "../../src/core/dictionary-lookup";
 import type { DuplicateDecision, SaveWordOutcome } from "../../src/core/vocabulary";
 import { createDictionaryTooltip } from "../../src/dom/dictionary-tooltip";
 import { isExcluded } from "../../src/dom/excluded";
@@ -51,15 +56,19 @@ function entryWord(): string | null {
 
 describe("dictionary tooltip", () => {
   let script: "hiragana" | "katakana";
-  let getDictionary: ReturnType<typeof vi.fn<() => Promise<KanjiDictionary>>>;
-  let getWordDictionary: ReturnType<typeof vi.fn<() => Promise<WordDictionary>>>;
+  let wordDictionary: WordDictionary;
+  let lookupDictionary: ReturnType<
+    typeof vi.fn<(query: DictionaryLookupQuery) => Promise<DictionaryLookupResult>>
+  >;
   let showIndividualKanji: boolean;
 
   beforeEach(() => {
     document.body.innerHTML = "";
     script = "hiragana";
-    getDictionary = vi.fn(async () => dictionary);
-    getWordDictionary = vi.fn(async () => ({}));
+    wordDictionary = {};
+    lookupDictionary = vi.fn(async (query) =>
+      lookupDictionaries(query, wordDictionary, dictionary),
+    );
     showIndividualKanji = true;
   });
 
@@ -71,8 +80,7 @@ describe("dictionary tooltip", () => {
 
   it("shows entries for unique kanji on pointerover and hides on pointerout", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -104,8 +112,7 @@ describe("dictionary tooltip", () => {
 
   it("supports keyboard focus, blur, and Escape dismissal", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -173,8 +180,7 @@ describe("dictionary tooltip", () => {
       } as DOMRect;
     });
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -208,8 +214,7 @@ describe("dictionary tooltip", () => {
 
   it("ignores unrelated pointerout events while shown by keyboard focus", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -234,8 +239,7 @@ describe("dictionary tooltip", () => {
 
   it("ignores unrelated focusout events while shown by pointer hover", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -260,8 +264,7 @@ describe("dictionary tooltip", () => {
 
   it("skips missing kanji and shows nothing when no entry exists", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -286,8 +289,7 @@ describe("dictionary tooltip", () => {
 
   it("never triggers for site-provided ruby or excluded regions", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -306,7 +308,7 @@ describe("dictionary tooltip", () => {
     await settle();
 
     expect(tooltipElement()).toBeNull();
-    expect(getDictionary).not.toHaveBeenCalled();
+    expect(lookupDictionary).not.toHaveBeenCalled();
     tooltip.stop();
   });
 
@@ -356,8 +358,7 @@ describe("dictionary tooltip", () => {
     });
 
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -426,7 +427,7 @@ describe("dictionary tooltip", () => {
         toJSON() {},
       } as DOMRect;
     });
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => ({
       status: "duplicate",
       state: { version: 1, historyPaused: false, history: [], saved: [], lists: [] },
@@ -442,8 +443,7 @@ describe("dictionary tooltip", () => {
       },
     }));
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       getTooltipPlacement: () => placement,
@@ -533,8 +533,7 @@ describe("dictionary tooltip", () => {
         } as DOMRect;
       });
       const tooltip = createDictionaryTooltip({
-        getDictionary,
-        getWordDictionary,
+        lookupDictionary,
         getReadingScript: () => script,
         getShowIndividualKanji: () => showIndividualKanji,
         getTooltipPlacement: () => "bottom-right",
@@ -562,8 +561,7 @@ describe("dictionary tooltip", () => {
 
   it("removes the tooltip and listeners on stop", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -580,13 +578,12 @@ describe("dictionary tooltip", () => {
     other.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     await settle();
     expect(tooltipElement()).toBeNull();
-    expect(getDictionary).toHaveBeenCalledTimes(1);
+    expect(lookupDictionary).toHaveBeenCalledTimes(1);
   });
 
   it("recreates the tooltip after page content is replaced", async () => {
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -610,10 +607,9 @@ describe("dictionary tooltip", () => {
   });
 
   it("shows the matching word before individual kanji entries", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -636,10 +632,9 @@ describe("dictionary tooltip", () => {
   });
 
   it("uses the basic word for inflected ruby and falls back to the surface", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -661,11 +656,10 @@ describe("dictionary tooltip", () => {
   });
 
   it("hides individual kanji entries but keeps the word entry when the option is off", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     showIndividualKanji = false;
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -676,7 +670,7 @@ describe("dictionary tooltip", () => {
     await settle();
     expect(entryWord()).toBe("今日");
     expect(entryKanji()).toEqual([]);
-    expect(getDictionary).not.toHaveBeenCalled();
+    expect(lookupDictionary).toHaveBeenCalledWith(expect.objectContaining({ wantsKanji: false }));
 
     showIndividualKanji = true;
     tooltip.refresh();
@@ -687,11 +681,10 @@ describe("dictionary tooltip", () => {
   });
 
   it("hides the tooltip when only word data exists but the word is missing", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     showIndividualKanji = false;
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -705,10 +698,9 @@ describe("dictionary tooltip", () => {
 
   it("reports load failures safely and shows nothing", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    getDictionary.mockRejectedValue(new Error("dictionary failed"));
+    lookupDictionary.mockRejectedValue(new Error("dictionary failed"));
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
     });
@@ -724,15 +716,19 @@ describe("dictionary tooltip", () => {
 
 describe("dictionary tooltip vocabulary saving", () => {
   let script: "hiragana" | "katakana";
-  let getDictionary: ReturnType<typeof vi.fn<() => Promise<KanjiDictionary>>>;
-  let getWordDictionary: ReturnType<typeof vi.fn<() => Promise<WordDictionary>>>;
+  let wordDictionary: WordDictionary;
+  let lookupDictionary: ReturnType<
+    typeof vi.fn<(query: DictionaryLookupQuery) => Promise<DictionaryLookupResult>>
+  >;
   let showIndividualKanji: boolean;
 
   beforeEach(() => {
     document.body.innerHTML = "";
     script = "hiragana";
-    getDictionary = vi.fn(async () => dictionary);
-    getWordDictionary = vi.fn(async () => ({}));
+    wordDictionary = {};
+    lookupDictionary = vi.fn(async (query) =>
+      lookupDictionaries(query, wordDictionary, dictionary),
+    );
     showIndividualKanji = true;
   });
 
@@ -743,7 +739,7 @@ describe("dictionary tooltip vocabulary saving", () => {
   });
 
   it("saves with S when an annotation is focused after the tooltip was hidden", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => ({
       status: "saved",
       state: {
@@ -776,8 +772,7 @@ describe("dictionary tooltip vocabulary saving", () => {
       },
     }));
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       saveLookup,
@@ -806,7 +801,7 @@ describe("dictionary tooltip vocabulary saving", () => {
   });
 
   it("saves from the tooltip button and S key, prompts duplicates, and records lookups with context", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     const onLookup = vi.fn();
     const saveLookup = vi.fn(
       async (
@@ -869,8 +864,7 @@ describe("dictionary tooltip vocabulary saving", () => {
     vi.spyOn(Date, "now").mockReturnValue(123456);
     let saved = false;
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       onLookup,
@@ -936,12 +930,11 @@ describe("dictionary tooltip vocabulary saving", () => {
   });
 
   it("shows Saved when a lookup is already saved and refreshes saved state", async () => {
-    getWordDictionary.mockResolvedValue(words);
+    wordDictionary = words;
     let saved = true;
     const isSaved = vi.fn(async () => saved);
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       isSaved,
@@ -965,17 +958,16 @@ describe("dictionary tooltip vocabulary saving", () => {
   });
 
   it("shows word and meanings for a kana wrapper without loading or showing kanji entries", async () => {
-    getWordDictionary.mockResolvedValue({
+    wordDictionary = {
       為る: { readings: ["する"], meanings: ["to do", "to make"] },
-    });
+    };
     const onLookup = vi.fn();
     const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => ({
       status: "saved",
       state: { version: 1, historyPaused: false, history: [], saved: [], lists: [] },
     }));
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       getContextSentence: () => "今日はすればいい。",
@@ -997,7 +989,7 @@ describe("dictionary tooltip vocabulary saving", () => {
     expect(entryWord()).toBe("する");
     expect(tooltipElement()?.textContent).toContain("to do");
     expect(entryKanji()).toEqual([]);
-    expect(getDictionary).not.toHaveBeenCalled();
+    expect(lookupDictionary).toHaveBeenCalledWith(expect.objectContaining({ wantsKanji: false }));
     expect(onLookup).toHaveBeenCalledWith(
       {
         word: "する",
@@ -1024,14 +1016,14 @@ describe("dictionary tooltip vocabulary saving", () => {
     await settle();
     expect(tooltipElement()?.hidden).toBe(false);
     expect(entryWord()).toBe("する");
-    expect(getDictionary).not.toHaveBeenCalled();
+    expect(lookupDictionary).toHaveBeenCalledWith(expect.objectContaining({ wantsKanji: false }));
     tooltip.stop();
   });
 
   it("saves a kana wrapper with S when focused after the tooltip was hidden", async () => {
-    getWordDictionary.mockResolvedValue({
+    wordDictionary = {
       為る: { readings: ["する"], meanings: ["to do"] },
-    });
+    };
     const makeOutcome = (): SaveWordOutcome => ({
       status: "saved",
       state: {
@@ -1055,8 +1047,7 @@ describe("dictionary tooltip vocabulary saving", () => {
     });
     const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => makeOutcome());
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       getContextSentence: () => "今日はすればいい。",
@@ -1092,9 +1083,9 @@ describe("dictionary tooltip vocabulary saving", () => {
   });
 
   it("prompts for a duplicate kana save and keeps the existing entry on Cancel", async () => {
-    getWordDictionary.mockResolvedValue({
+    wordDictionary = {
       為る: { readings: ["する"], meanings: ["to do"] },
-    });
+    };
     const existing = {
       word: "する",
       reading: "する",
@@ -1126,8 +1117,7 @@ describe("dictionary tooltip vocabulary saving", () => {
       },
     );
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary,
       getReadingScript: () => script,
       getShowIndividualKanji: () => showIndividualKanji,
       getContextSentence: () => "新しい文。",

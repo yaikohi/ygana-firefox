@@ -6,18 +6,6 @@ function sameArray(actual, expected) {
   );
 }
 
-function uniqueResources(manifest) {
-  const resources = [];
-  if (!Array.isArray(manifest.web_accessible_resources)) return resources;
-  for (const entry of manifest.web_accessible_resources) {
-    if (!entry || !Array.isArray(entry.resources)) continue;
-    for (const resource of entry.resources) {
-      if (typeof resource === "string" && !resources.includes(resource)) resources.push(resource);
-    }
-  }
-  return resources;
-}
-
 export function findManifestErrors(manifest, version, browser = "firefox") {
   const errors = [];
   if (!manifest || typeof manifest !== "object") {
@@ -153,22 +141,8 @@ export function findManifestErrors(manifest, version, browser = "firefox") {
     );
   }
 
-  const resources = uniqueResources(manifest);
-  const requiredResources = ["dict/*", "data/kanjidic2.json.gz", "data/jmdict.json.gz"];
-  for (const resource of requiredResources) {
-    if (!resources.includes(resource)) {
-      errors.push(`Manifest web_accessible_resources is missing ${resource}`);
-    }
-  }
-  for (const notice of ["data/KANJIDIC2-NOTICE.md", "data/JMDICT-NOTICE.md"]) {
-    if (resources.includes(notice)) {
-      errors.push(`Manifest web_accessible_resources must not expose ${notice}`);
-    }
-  }
-  for (const resource of resources) {
-    if (!requiredResources.includes(resource)) {
-      errors.push(`Manifest web_accessible_resources has unexpected resource ${resource}`);
-    }
+  if (manifest.web_accessible_resources !== undefined) {
+    errors.push("Manifest must not contain web_accessible_resources");
   }
 
   return errors;

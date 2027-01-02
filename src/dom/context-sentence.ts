@@ -18,6 +18,29 @@ function normalize(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
+function textBefore(target: Node, block: Node): string {
+  let result = "";
+  let found = false;
+  const walk = (node: Node): void => {
+    if (found) return;
+    if (node === target) {
+      found = true;
+      return;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      result += node.textContent ?? "";
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const element = node as Element;
+    if (element.hasAttribute("data-ygana-tooltip")) return;
+    if (SKIP_TAGS.has(element.tagName.toLowerCase())) return;
+    for (const child of element.childNodes) walk(child);
+  };
+  walk(block);
+  return found ? result : "";
+}
+
 function rubyBase(ruby: Element): string {
   let text = "";
   for (const child of ruby.childNodes) {
@@ -47,12 +70,19 @@ export function extractContextSentence(ruby: HTMLElement, doc: Document): string
   if (!text) return "";
   const surface = normalize(rubyBase(ruby));
   const word = normalize(ruby.getAttribute("data-ygana-word") ?? "");
+  const prefix = normalize(`${textBefore(ruby, block)}${rubyBase(ruby)}`);
+  let rubyIndex = surface ? prefix.length - surface.length : -1;
+  if (rubyIndex < 0 || text.slice(rubyIndex, rubyIndex + surface.length) !== surface) {
+    rubyIndex = surface ? text.indexOf(surface, Math.max(0, rubyIndex)) : -1;
+  }
+  const searchFrom = rubyIndex >= 0 ? rubyIndex : 0;
   const candidates = [surface, word].filter((value) => value.length > 0);
   let index = -1;
   for (const candidate of candidates) {
-    const found = text.indexOf(candidate);
+    const found = text.indexOf(candidate, searchFrom);
     if (found >= 0 && (index < 0 || found < index)) index = found;
   }
+  if (index < 0 && rubyIndex >= 0) index = rubyIndex;
   if (index < 0) return trimAround(text, 0, 300);
   const delimiters = "。！？!?";
   let start = 0;

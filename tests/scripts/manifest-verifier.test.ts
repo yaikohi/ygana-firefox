@@ -49,12 +49,6 @@ const validManifest = {
       css: ["content-scripts/content.css"],
     },
   ],
-  web_accessible_resources: [
-    {
-      resources: ["dict/*", "data/kanjidic2.json.gz", "data/jmdict.json.gz"],
-      matches: ["<all_urls>"],
-    },
-  ],
 };
 
 const validChromeManifest = {
@@ -90,12 +84,6 @@ const validChromeManifest = {
       run_at: "document_idle",
       js: ["content-scripts/content.js"],
       css: ["content-scripts/content.css"],
-    },
-  ],
-  web_accessible_resources: [
-    {
-      resources: ["dict/*", "data/kanjidic2.json.gz", "data/jmdict.json.gz"],
-      matches: ["<all_urls>"],
     },
   ],
 };
@@ -197,18 +185,19 @@ describe("manifest verifier", () => {
     );
   });
 
-  it("rejects web-accessible notice files and missing runtime assets", () => {
-    const invalid = structuredClone(validManifest);
-    invalid.web_accessible_resources[0]!.resources = [
-      "dict/*",
-      "data/kanjidic2.json.gz",
-      "data/KANJIDIC2-NOTICE.md",
-    ];
-    const errors = findManifestErrors(invalid, "0.1.0");
-    expect(errors).toEqual(
+  it("rejects web_accessible_resources", () => {
+    const invalid = {
+      ...structuredClone(validManifest),
+      web_accessible_resources: [
+        {
+          resources: ["dict/*", "data/kanjidic2.json.gz", "data/jmdict.json.gz"],
+          matches: ["<all_urls>"],
+        },
+      ],
+    };
+    expect(findManifestErrors(invalid, "0.1.0")).toEqual(
       expect.arrayContaining([
-        expect.stringContaining("missing data/jmdict.json.gz"),
-        expect.stringContaining("must not expose data/KANJIDIC2-NOTICE.md"),
+        expect.stringContaining("must not contain web_accessible_resources"),
       ]),
     );
   });

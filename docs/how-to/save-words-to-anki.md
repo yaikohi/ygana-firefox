@@ -22,7 +22,7 @@ Both surfaces share local data across all sites and update from storage changes.
 
 - **Pause history** stops new lookups from creating or updating history entries. Existing history stays visible and you can still save words manually. Select **Resume history** to record new lookups again. Pause and resume are available on both Vocabulary surfaces.
 - **Clear history** is available only in the full **Ygana Vocabulary** manager, where its button uses danger styling. It opens a confirmation dialog (`role="dialog"`, `aria-modal="true"`) headed **Clear history?** with initial focus on **Cancel**. Escape cancels and focus returns to the **Clear history** button. The dialog explains that clearing removes history only while keeping saved words and lists. Canceling or pressing Escape leaves history, saved words, and lists unchanged; confirming calls clear once, announces **History cleared. Saved words and lists were kept.**, and leaves saved words and lists intact. If clearing fails, the existing error feedback appears and no data is lost.
-- History has no automatic expiry or retention cap and remains until you clear it.
+- History keeps at most the 2,000 most recent lookups (new entries push the oldest out) and otherwise remains until you clear it. Lookups in private windows are not recorded, though saving a word there is still allowed.
 
 ## Manage saved words and lists
 
@@ -38,4 +38,4 @@ Both surfaces share local data across all sites and update from storage changes.
 2. Click **Export TSV**. The generated text appears in the preview area and downloads as `ygana-flashcards.tsv`.
 3. Import the file into Anki desktop with Tab as the separator. The file has no header row and six columns in this order: `Word`, `Reading`, `Meaning`, `Sentence`, `Source`, `Tags`. Map them to your note fields, and enable HTML in fields so the `<b>…</b>` around the target word renders as bold in the Sentence field.
 
-The export emits one row per unique saved word in scope. Meanings are joined with `; `, list names are deduplicated and joined into Tags, and raw tabs/newlines are normalized to spaces. A single-list export includes only that list's words. See [Toolbar action, options, and storage](../reference/toolbar-and-storage.md#tsv-export-for-anki) for the exact field formats and storage schema.
+The export emits one row per unique saved word in scope. All fields are HTML-escaped (including the Sentence target and Source), meanings are joined with `; `, raw tabs/newlines are normalized to spaces, and Tags deduplicates list names after replacing spaces inside each name with `_` and joins them with spaces. A single-list export includes only that list's words. The saved context sentence matches the hovered occurrence of the word. See [Toolbar action, options, and storage](../reference/toolbar-and-storage.md#tsv-export-for-anki) for the exact field formats and storage schema.
