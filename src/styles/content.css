@@ -33,6 +33,14 @@ ruby.ygana-ruby:focus {
   text-underline-offset: 0.18em;
 }
 
+span.ygana-kana:hover,
+span.ygana-kana:focus {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
 html.ygana-hover-only ruby.ygana-ruby rt {
   visibility: hidden;
 }

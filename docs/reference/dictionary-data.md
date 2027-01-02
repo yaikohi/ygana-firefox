@@ -1,6 +1,6 @@
 # Dictionary data
 
-Ygana's hover/focus tooltip uses two offline EDRDG-derived dictionaries bundled with the extension: JMdict for the matching word entry and KANJIDIC2 for optional individual kanji entries.
+Ygana's hover/focus tooltip uses two offline EDRDG-derived dictionaries bundled with the extension: JMdict for the matching word entry, including kana-only words, and KANJIDIC2 for optional individual kanji entries.
 
 ## Sources and licenses
 
@@ -31,6 +31,7 @@ The decisions to use KANJIDIC2 and JMdict are recorded in [ADR 001](../decisions
 
 - `readings` holds up to four readings; the content script converts them to the configured hiragana or katakana reading script at display time.
 - `meanings` holds up to four English meanings; part-of-speech tags, examples, cross-references, and non-English glosses are omitted.
+- The payload is keyed by kanji-bearing surface forms and contains no kana-only keys. At lookup time a kana-only word is matched directly if present, otherwise through an entry whose `readings` include the requested kana form (compared in hiragana); the tooltip returns the requested kana word, its reading, and that entry's meanings. Inflected kana tokens request their kana basic form when it has an entry, while page text is unchanged. This reading fallback uses the existing payload and parsing schema without changing JMdict data.
 - The committed payload covers 36,546 word entries and is 852,049 bytes compressed, within the 2 MiB compressed budget. `scripts/verify-artifact.mjs` enforces the 2 MiB limit and requires both the payload and notice in the packaged extension, including during `task package`.
 
 `scripts/build-jmdict-data.mjs` regenerates the payload from a local `JMdict_e` XML or XML gzip file; the source XML itself is not committed and the normal build never downloads it. The WXT module `modules/kanjidic-data.ts` copies the committed payload and notice into the build output under `data/`. `modules/dictionary-assets.ts` lists all copied dictionary files and the smaller web-accessible payload subset used by the manifest `web_accessible_resources` in `wxt.config.ts`, so the content script can fetch the payload paths via `browser.runtime.getURL` while the notices are copied into the package but not exposed to pages.
@@ -54,7 +55,7 @@ The decisions to use KANJIDIC2 and JMdict are recorded in [ADR 001](../decisions
 
 ## Lazy loading and offline behavior
 
-The dictionaries are not loaded at startup. On the first hover or keyboard focus on a Ygana annotation, the content script fetches the bundled `data/jmdict.json.gz` and, when **Show individual kanji entries** is enabled (the default), `data/kanjidic2.json.gz` from the extension URLs, decompresses them with the browser's `DecompressionStream`, and reuses the parsed dictionaries for the rest of the page session. Turning individual kanji entries off skips loading KANJIDIC2. If loading or parsing fails, Ygana logs a safe warning, keeps any loaded entry available, leaves annotation intact, and retries the failed dictionary on the next tooltip attempt.
+The dictionaries are not loaded at startup. The content script fetches the bundled `data/jmdict.json.gz` on the first hover or keyboard focus on a Ygana annotation, or when a kana-only candidate is checked during annotation; it fetches `data/kanjidic2.json.gz` only when a kanji annotation shows a tooltip with **Show individual kanji entries** enabled (the default). Kana-only wrappers never load KANJIDIC2 on their own. Both are fetched from the extension URLs, decompressed with the browser's `DecompressionStream`, and reused for the rest of the page session. Turning individual kanji entries off skips loading KANJIDIC2. If loading or parsing fails, Ygana logs a safe warning, keeps any loaded entry available, leaves annotation intact, and retries the failed dictionary on the next candidate or tooltip attempt.
 
 All dictionary data is local to the extension package. No remote dictionary service, runtime network request, or build-time download is used after `npm install`; the derived payloads are committed so builds stay offline and deterministic.
 

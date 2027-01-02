@@ -1,6 +1,6 @@
-import { planTextRun, type Segment } from "../core/annotate";
+import { collectKanaCandidates, planTextRun, type Segment } from "../core/annotate";
 import type { ReadingScript } from "../core/appearance";
-import { containsKanji, toHiragana, toKatakana } from "../core/kanji";
+import { containsJapanese, containsKanji, toHiragana, toKatakana } from "../core/kanji";
 import type { JapaneseTokenizer } from "../core/tokenizer";
 import { isExcluded } from "./excluded";
 
@@ -14,6 +14,7 @@ interface Annotator {
 interface AnnotatorOptions {
   isActive?: () => boolean;
   getReadingScript?: () => ReadingScript;
+  hasWordEntry?: (word: string) => Promise<boolean>;
 }
 
 function convertReading(text: string, script: ReadingScript): string {
@@ -121,6 +122,18 @@ export function createAnnotator(
     return ruby;
   }
 
+  function makeKana(text: string, word: string): HTMLElement {
+    const kana = document.createElement("span");
+    kana.className = "ygana-kana";
+    kana.setAttribute("tabindex", "0");
+    if (word !== text) kana.setAttribute("data-ygana-word", word);
+    const textNode = document.createTextNode(text);
+    owned.add(kana);
+    owned.add(textNode);
+    kana.append(textNode);
+    return kana;
+  }
+
   function collectGroups(root: Node): Text[][] {
     const groups: Text[][] = [];
     let current: Text[] | null = null;
@@ -133,7 +146,7 @@ export function createAnnotator(
     const walk = (node: Node): void => {
       if (node.nodeType === Node.TEXT_NODE) {
         const text = node as Text;
-        if (isExcluded(text)) {
+        if (isExcluded(text) || owned.has(text)) {
           flush();
           return;
         }
@@ -145,7 +158,7 @@ export function createAnnotator(
         return;
       if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as Element;
-        if (isExcluded(element)) {
+        if (isExcluded(element) || owned.has(element)) {
           flush();
           return;
         }
@@ -177,6 +190,8 @@ export function createAnnotator(
     for (const segment of segments) {
       if (segment.kind === "ruby") {
         container.append(makeRuby(segment.text, segment.reading, segment.word));
+      } else if (segment.kind === "kana") {
+        container.append(makeKana(segment.text, segment.word));
       } else {
         const textNode = document.createTextNode(segment.text);
         seen.set(textNode, segment.text);
@@ -203,7 +218,8 @@ export function createAnnotator(
     for (let i = 0; i < group.length; i++) seen.set(group[i]!, snapshot[i]!);
 
     const joined = snapshot.join("");
-    if (!containsKanji(joined)) return;
+    const hasKanji = containsKanji(joined);
+    if (!hasKanji && (!options.hasWordEntry || !containsJapanese(joined))) return;
 
     try {
       const tokenizer = await getTokenizer();
@@ -211,7 +227,31 @@ export function createAnnotator(
         forgetGroup(group, snapshot);
         return;
       }
-      const plans = planTextRun(snapshot, tokenizer.tokenize(joined), getReadingScript());
+      const tokens = tokenizer.tokenize(joined);
+      let hasKanaEntry: ((word: string) => boolean) | undefined;
+      if (options.hasWordEntry) {
+        const candidates = collectKanaCandidates(tokens);
+        if (candidates.length > 0) {
+          const resolved = new Map<string, boolean>();
+          await Promise.all(
+            candidates.map(async (candidate) => {
+              let exists = false;
+              try {
+                exists = await options.hasWordEntry!(candidate);
+              } catch {
+                exists = false;
+              }
+              resolved.set(candidate, exists);
+            }),
+          );
+          if (!isActive()) {
+            forgetGroup(group, snapshot);
+            return;
+          }
+          hasKanaEntry = (word) => resolved.get(word) === true;
+        }
+      }
+      const plans = planTextRun(snapshot, tokens, getReadingScript(), hasKanaEntry);
       for (let i = 0; i < group.length; i++) {
         if (!isActive()) {
           forgetGroup(group, snapshot);
@@ -297,6 +337,12 @@ export function createAnnotator(
       const parent = ruby.parentNode;
       if (!parent) continue;
       parent.replaceChild(document.createTextNode(surface), ruby);
+      parents.add(parent);
+    }
+    for (const kana of root.querySelectorAll("span.ygana-kana")) {
+      const parent = kana.parentNode;
+      if (!parent) continue;
+      parent.replaceChild(document.createTextNode(kana.textContent ?? ""), kana);
       parents.add(parent);
     }
     for (const run of root.querySelectorAll("span.ygana-run")) {

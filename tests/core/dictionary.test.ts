@@ -105,6 +105,29 @@ describe("word lookup", () => {
     expect(lookupWordEntry("今日", words, "katakana")?.readings).toEqual(["キョウ", "コンニチ"]);
   });
 
+  it("looks up kana-only words through readings and keeps the requested kana word", () => {
+    const kanaWords: WordDictionary = {
+      為る: { readings: ["する"], meanings: ["to do", "to make"] },
+      片仮名: { readings: ["カタカナ"], meanings: ["katakana"] },
+    };
+    expect(lookupWordEntry("する", kanaWords)).toEqual({
+      word: "する",
+      readings: ["する"],
+      meanings: ["to do", "to make"],
+    });
+    expect(lookupWordEntry("カタカナ", kanaWords, "katakana")).toEqual({
+      word: "カタカナ",
+      readings: ["カタカナ"],
+      meanings: ["katakana"],
+    });
+    expect(lookupWordEntry("かたかな", kanaWords)).toEqual({
+      word: "かたかな",
+      readings: ["かたかな"],
+      meanings: ["katakana"],
+    });
+    expect(lookupWordEntry("テスト", kanaWords)).toBeNull();
+  });
+
   it("returns null for missing or empty words", () => {
     expect(lookupWordEntry("漢字", words)).toBeNull();
     expect(lookupWordEntry("空", { 空: { readings: [], meanings: [] } })).toBeNull();

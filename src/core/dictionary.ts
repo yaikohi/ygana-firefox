@@ -1,5 +1,5 @@
 import type { ReadingScript } from "./appearance";
-import { extractKanji, toHiragana, toKatakana } from "./kanji";
+import { extractKanji, isKanaOnly, toHiragana, toKatakana } from "./kanji";
 
 interface KanjiEntry {
   on: readonly string[];
@@ -77,12 +77,32 @@ function convertReading(reading: string, script: ReadingScript): string {
   return script === "katakana" ? toKatakana(reading) : toHiragana(reading);
 }
 
+const readingIndexCache = new WeakMap<WordDictionary, Map<string, string>>();
+
+function readingIndex(dictionary: WordDictionary): Map<string, string> {
+  const cached = readingIndexCache.get(dictionary);
+  if (cached) return cached;
+  const index = new Map<string, string>();
+  for (const [word, entry] of Object.entries(dictionary)) {
+    for (const reading of entry.readings) {
+      const normalized = toHiragana(reading.trim());
+      if (normalized && !index.has(normalized)) index.set(normalized, word);
+    }
+  }
+  readingIndexCache.set(dictionary, index);
+  return index;
+}
+
 export function lookupWordEntry(
   word: string,
   dictionary: WordDictionary,
   script: ReadingScript = "hiragana",
 ): WordLookupEntry | null {
-  const entry = dictionary[word];
+  let entry = dictionary[word];
+  if (!entry && isKanaOnly(word)) {
+    const matched = readingIndex(dictionary).get(toHiragana(word));
+    if (matched) entry = dictionary[matched];
+  }
   if (!entry) return null;
   const readings = entry.readings.map((reading) => convertReading(reading, script));
   const meanings = entry.meanings.slice(0, 4);

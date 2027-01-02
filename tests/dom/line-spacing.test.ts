@@ -61,5 +61,11 @@ describe("furigana line spacing CSS", () => {
     expect(css).toMatch(
       /ruby\.ygana-ruby:hover,\s*ruby\.ygana-ruby:focus\s*\{[^}]*text-underline-offset:/,
     );
+    expect(css).toMatch(
+      /span\.ygana-kana:hover,\s*span\.ygana-kana:focus\s*\{[^}]*text-decoration:\s*underline/,
+    );
+    expect(css).toMatch(
+      /span\.ygana-kana:hover,\s*span\.ygana-kana:focus\s*\{[^}]*text-decoration-style:\s*dotted/,
+    );
   });
 });

@@ -141,6 +141,87 @@ describe("planTextRun", () => {
     ]);
   });
 
+  it("marks kana-only content tokens with entries and uses the kana basic form", () => {
+    const hasEntry = (word: string) => ["する", "きれい", "テスト"].includes(word);
+    expect(
+      planTextRun(
+        ["すれば"],
+        [
+          { surface_form: "すれ", reading: "スレ", basic_form: "する", pos: "動詞" },
+          { surface_form: "ば", reading: "バ", basic_form: "ば", pos: "助詞" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "kana", text: "すれ", word: "する" },
+        { kind: "text", text: "ば" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["テストきれい"],
+        [
+          { surface_form: "テスト", reading: "テスト", basic_form: "テスト", pos: "名詞" },
+          { surface_form: "きれい", reading: "キレイ", basic_form: "きれい", pos: "名詞" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "kana", text: "テスト", word: "テスト" },
+        { kind: "kana", text: "きれい", word: "きれい" },
+      ],
+    ]);
+  });
+
+  it("ignores kana tokens that are not content words, too short, or not in JMdict", () => {
+    const allEntries = () => true;
+    const cases: Token[][] = [
+      [{ surface_form: "から", reading: "カラ", pos: "助詞" }],
+      [{ surface_form: "です", reading: "デス", pos: "助動詞" }],
+      [{ surface_form: "けど", reading: "ケド", pos: "接続詞" }],
+      [{ surface_form: "ありがとう", reading: "アリガトウ", pos: "感動詞" }],
+      [{ surface_form: "あ", reading: "ア", pos: "名詞" }],
+    ];
+    for (const tokens of cases) {
+      const text = tokens.map((token) => token.surface_form).join("");
+      expect(planTextRun([text], tokens, "hiragana", allEntries)).toEqual([null]);
+    }
+    expect(
+      planTextRun(
+        ["いい"],
+        [{ surface_form: "いい", reading: "イイ", pos: "形容詞" }],
+        "hiragana",
+        () => false,
+      ),
+    ).toEqual([null]);
+  });
+
+  it("keeps kanji ruby unchanged when kana spotting is enabled", () => {
+    expect(
+      planTextRun(
+        ["今日はする"],
+        [
+          { surface_form: "今日", reading: "キョウ", pos: "名詞" },
+          { surface_form: "は", reading: "ハ", pos: "助詞" },
+          { surface_form: "する", reading: "スル", basic_form: "する", pos: "動詞" },
+        ],
+        "hiragana",
+        () => true,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "今日", reading: "きょう" },
+        { kind: "text", text: "は" },
+        { kind: "kana", text: "する", word: "する" },
+      ],
+    ]);
+  });
+
   it("returns null when tokens do not cover the run", () => {
     expect(planTextRun(["今日は"], tokens(["今日", "キョウ"]))).toEqual([null]);
   });

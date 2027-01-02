@@ -40,6 +40,12 @@ The full-page **Ygana Vocabulary** manager (`flashcards.html`) provides the comp
 - Saving adds the word to the automatic day list for the local `YYYY-MM-DD` date of the encounter, so saving an older history entry preserves that encounter's day, and optionally to selected custom lists. Saved words keep the latest context sentence and source; dictionary word, reading, and meanings stay as captured, while sentence and source fields remain editable or removable.
 - Pausing history stops new history entries while keeping existing history and still allowing manual saves. Clearing history removes history only; saved words, lists, and their data remain untouched. Saved state appears only in the tooltip and Ygana's Vocabulary surfaces, never as persistent page markings or highlights.
 
+## Kana-only words
+
+- Kana-only content tokens (nouns, verbs, adjectives, and adverbs) at least two kana characters long that match a JMdict entry are wrapped in a Ygana-owned focusable inline `<span class="ygana-kana" tabindex="0">` with no `<ruby>`, furigana, or rest-state visual mark. Hovering or focusing shows the same dotted underline as kanji annotations. Single-character kana, particles, auxiliaries, conjunctions, interjections, and words with no entry stay untouched.
+- Inflected kana words use their kana kuromoji basic form as the dictionary word when it has an entry (for example `すれば` looks up `する`) while the original page text remains unchanged. The tooltip shows the matching word entry and meanings with the existing placement, click-through, hide, and live-setting behavior; individual-kanji entries are not shown and KANJIDIC2 is not loaded for kana wrappers.
+- Kana spotting is always on for enabled sites and respects the same exclusions, Ygana-owned node handling, MutationObserver updates, and site-provided `<ruby>` behavior as kanji annotations. Saving from the tooltip or with `S` uses the existing vocabulary history, saved words, duplicate prompt, context sentence, and TSV export with the matched dictionary word as the saved headword.
+
 ## Options page
 
 Ygana has an options page reachable from the popup's **Options** link and **More appearance settings** button, or from Firefox's extension details (**Preferences**/`Options` in `about:addons`, or **Options** in `about:debugging`).
@@ -129,14 +135,14 @@ Per-site overrides are stored in `browser.storage.local` under the key `siteOver
 
 ## Behaviour while disabled
 
-- Existing Ygana-generated `<ruby class="ygana-ruby">` elements are unwrapped back to plain text.
-- No annotation runs, the tokenizer is not loaded, and no page observer runs until the site is enabled again.
+- Existing Ygana-generated `<ruby class="ygana-ruby">` elements and kana-only `<span class="ygana-kana">` wrappers are unwrapped back to plain text.
+- No annotation runs, the tokenizer and dictionaries are not loaded, and no page observer runs until the site is enabled again.
 
 ## Exclusions and recovery
 
 - Ygana never annotates `script`, `style`, `noscript`, `head`, `title`, `code`, `pre`, `kbd`, `samp`, `textarea`, `input`, `select`, `option`, `ruby`, `rt`, `rp`, `svg`, `math`, `contenteditable`, or `translate="no"` subtrees, including character-data mutations inside them. Japanese `document.title` updates stay plain text.
 - If the tokenizer fails to load once, Ygana retries when more page content appears and recovers annotation (including previously failed content) without a page reload.
-- Existing `<ruby>` elements are never modified or removed.
+- Existing `<ruby>` elements are never modified or removed, and kana-only spotting follows the same exclusion and owned-node rules.
 
 ## Permissions
 

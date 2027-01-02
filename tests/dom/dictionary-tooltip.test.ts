@@ -963,4 +963,68 @@ describe("dictionary tooltip vocabulary saving", () => {
     expect(document.querySelector(".ygana-dictionary-save")?.textContent).toBe("Save");
     tooltip.stop();
   });
+
+  it("shows word and meanings for a kana wrapper without loading or showing kanji entries", async () => {
+    getWordDictionary.mockResolvedValue({
+      為る: { readings: ["する"], meanings: ["to do", "to make"] },
+    });
+    const onLookup = vi.fn();
+    const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => ({
+      status: "saved",
+      state: { version: 1, historyPaused: false, history: [], saved: [], lists: [] },
+    }));
+    const tooltip = createDictionaryTooltip({
+      getDictionary,
+      getWordDictionary,
+      getReadingScript: () => script,
+      getShowIndividualKanji: () => showIndividualKanji,
+      getContextSentence: () => "今日はすればいい。",
+      getSource: () => ({ title: "Test", url: "https://example.com/" }),
+      onLookup,
+      saveLookup,
+    });
+    tooltip.start();
+    const kana = document.createElement("span");
+    kana.className = "ygana-kana";
+    kana.setAttribute("tabindex", "0");
+    kana.setAttribute("data-ygana-word", "する");
+    kana.textContent = "すれば";
+    document.body.append(kana);
+
+    kana.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    await settle();
+
+    expect(entryWord()).toBe("する");
+    expect(tooltipElement()?.textContent).toContain("to do");
+    expect(entryKanji()).toEqual([]);
+    expect(getDictionary).not.toHaveBeenCalled();
+    expect(onLookup).toHaveBeenCalledWith(
+      {
+        word: "する",
+        reading: "する",
+        meanings: ["to do", "to make"],
+        sentence: "今日はすればいい。",
+        sourceTitle: "Test",
+        sourceUrl: "https://example.com/",
+      },
+      expect.any(Number),
+    );
+
+    document.querySelector<HTMLButtonElement>(".ygana-dictionary-save")?.click();
+    await settle();
+    expect(saveLookup).toHaveBeenCalledWith(
+      expect.objectContaining({ word: "する" }),
+      expect.any(Number),
+      undefined,
+    );
+    expect(document.querySelector(".ygana-dictionary-save")?.textContent).toBe("Saved");
+
+    kana.dispatchEvent(new PointerEvent("pointerout", { bubbles: true }));
+    kana.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await settle();
+    expect(tooltipElement()?.hidden).toBe(false);
+    expect(entryWord()).toBe("する");
+    expect(getDictionary).not.toHaveBeenCalled();
+    tooltip.stop();
+  });
 });

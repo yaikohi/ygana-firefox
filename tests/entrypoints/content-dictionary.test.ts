@@ -24,7 +24,10 @@ import content from "../../src/entrypoints/content";
 const startContent = () => (content as unknown as { main: () => void }).main();
 const happyDom = (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM;
 
-const tokenizerDictionary: Record<string, [string, string | undefined][]> = {
+const tokenizerDictionary: Record<
+  string,
+  [string, string | undefined, pos?: string | undefined, basic_form?: string | undefined][]
+> = {
   "今日はいい天気ですね。": [
     ["今日", "キョウ"],
     ["は", "ハ"],
@@ -33,6 +36,15 @@ const tokenizerDictionary: Record<string, [string, string | undefined][]> = {
     ["です", "デス"],
     ["ね", "ネ"],
     ["。", "。"],
+  ],
+  "今日はする天気ですね。": [
+    ["今日", "キョウ", "名詞", "今日"],
+    ["は", "ハ", "助詞", "は"],
+    ["する", "スル", "動詞", "する"],
+    ["天気", "テンキ", "名詞", "天気"],
+    ["です", "デス", "助動詞", "です"],
+    ["ね", "ネ", "助詞", "ね"],
+    ["。", "。", "記号", "。"],
   ],
 };
 
@@ -46,6 +58,7 @@ const kanjiDictionary: KanjiDictionary = {
 const wordDictionary: WordDictionary = {
   今日: { readings: ["きょう", "こんにち"], meanings: ["today", "these days"] },
   天気: { readings: ["てんき"], meanings: ["weather"] },
+  為る: { readings: ["する"], meanings: ["to do", "to make"] },
 };
 
 function fakeTokenizer(): JapaneseTokenizer {
@@ -53,7 +66,12 @@ function fakeTokenizer(): JapaneseTokenizer {
     tokenize(text: string): readonly Token[] {
       const entry = tokenizerDictionary[text];
       if (!entry) throw new Error(`unexpected tokenize input: ${text}`);
-      return entry.map(([surface_form, reading]) => ({ surface_form, reading }));
+      return entry.map(([surface_form, reading, pos, basic_form]) => ({
+        surface_form,
+        reading,
+        pos,
+        basic_form,
+      }));
     },
   };
 }
@@ -351,6 +369,52 @@ describe("content dictionary tooltip", () => {
     ruby.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
     await settle();
     expect(tooltipElement()).toBeNull();
+  });
+
+  it("spots kana words, shows their translation without kanji entries, and saves the matched headword", async () => {
+    document.title = "Kana page";
+    document.body.innerHTML = "<p id='target'>今日はする天気ですね。</p>";
+    startContent();
+    await settle();
+
+    expect(loadWordDictionary).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(2);
+    const kana = document.querySelector<HTMLElement>("span.ygana-kana");
+    expect(kana?.textContent).toBe("する");
+    expect(kana?.getAttribute("tabindex")).toBe("0");
+    expect(kana?.getAttribute("data-ygana-word")).toBeNull();
+    expect(document.querySelectorAll("span.ygana-kana")).toHaveLength(1);
+
+    kana!.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    await settle();
+    expect(entryWord()).toBe("する");
+    expect(tooltipElement()?.textContent).toContain("to do");
+    expect(entryKanji()).toEqual([]);
+    expect(loadKanjiDictionary).not.toHaveBeenCalled();
+    expect(loadWordDictionary).toHaveBeenCalledTimes(1);
+
+    tooltipElement()?.querySelector<HTMLButtonElement>(".ygana-dictionary-save")?.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await settle();
+    expect(tooltipElement()?.querySelector(".ygana-dictionary-save")?.textContent).toBe("Saved");
+    const stored = await fakeBrowser.storage.local.get("vocabulary");
+    expect(stored.vocabulary).toMatchObject({
+      history: [
+        expect.objectContaining({
+          word: "する",
+          reading: "する",
+          meanings: ["to do", "to make"],
+        }),
+      ],
+      saved: [
+        expect.objectContaining({
+          word: "する",
+          reading: "する",
+          meanings: ["to do", "to make"],
+          sentence: "今日はする天気ですね。",
+        }),
+      ],
+    });
   });
 
   it("records lookups in local history and saves words from the tooltip", async () => {

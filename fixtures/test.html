@@ -86,6 +86,15 @@
     </section>
 
     <section class="case">
+      <h2>Kana-only word tooltips</h2>
+      <p id="kana-static">今日はする天気ですね。</p>
+      <p id="kana-no-entry">テストとテストです。</p>
+      <p><code id="kana-code">する</code></p>
+      <p><button id="add-kana">Add dynamic kana sentence</button></p>
+      <div id="dynamic-kana"></div>
+    </section>
+
+    <section class="case">
       <h2>Dynamic annotation</h2>
       <p>
         <button id="add">Add dynamic sentence</button>
@@ -127,6 +136,10 @@
           ["日本語", "ニホンゴ"],
           ["勉強", "ベンキョウ"]
         ],
+        "kanaStaticText": "今日はする天気ですね。",
+        "kanaNoEntryText": "テストとテストです。",
+        "kanaCodeText": "する",
+        "dynamicKanaText": "今日はする天気ですね。",
         "flexNoticeText": "NHK ONEのシステムに不正アクセスがあり、情報漏洩が発生しました。ご迷惑をおかけします。",
         "tightLinesText": "日本語の文章がここにあります。漢字と勉強の文章です。",
         "tightPlainText": "ひらがなだけのぶんしょうです。ひらがなだけのぶんしょうです。",
@@ -189,6 +202,12 @@
     </script>
     <script>
       const fixtureData = JSON.parse(document.getElementById("fixture-data").textContent);
+
+      document.getElementById("add-kana").addEventListener("click", () => {
+        const p = document.createElement("p");
+        p.textContent = fixtureData.dynamicKanaText;
+        document.getElementById("dynamic-kana").append(p);
+      });
 
       document.getElementById("add").addEventListener("click", () => {
         const p = document.createElement("p");
