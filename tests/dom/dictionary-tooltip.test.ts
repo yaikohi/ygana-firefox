@@ -380,6 +380,105 @@ describe("dictionary tooltip", () => {
     tooltip.stop();
   });
 
+  it("pins the tooltip to bottom corners and repositions on resize and content changes", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1000 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    let placement: "near-word" | "bottom-left" | "bottom-right" = "bottom-left";
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.classList.contains("ygana-dictionary-tooltip")) {
+        const height = this.querySelector(".ygana-dictionary-duplicate") ? 200 : 100;
+        return {
+          left: 0,
+          top: 0,
+          right: 200,
+          bottom: height,
+          width: 200,
+          height,
+          x: 0,
+          y: 0,
+          toJSON() {},
+        } as DOMRect;
+      }
+      if (this.classList.contains("ygana-ruby")) {
+        return {
+          left: 900,
+          top: 700,
+          right: 920,
+          bottom: 720,
+          width: 20,
+          height: 20,
+          x: 900,
+          y: 700,
+          toJSON() {},
+        } as DOMRect;
+      }
+      return {
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      } as DOMRect;
+    });
+    getWordDictionary.mockResolvedValue(words);
+    const saveLookup = vi.fn(async (): Promise<SaveWordOutcome> => ({
+      status: "duplicate",
+      state: { version: 1, historyPaused: false, history: [], saved: [], lists: [] },
+      existing: {
+        word: "今日",
+        reading: "きょう",
+        meanings: ["today", "these days"],
+        sentence: "今日は晴れ。",
+        sourceTitle: "Test",
+        sourceUrl: "https://example.com/",
+        savedAt: 2,
+        encounterDate: "2026-02-05",
+      },
+    }));
+    const tooltip = createDictionaryTooltip({
+      getDictionary,
+      getWordDictionary,
+      getReadingScript: () => script,
+      getShowIndividualKanji: () => showIndividualKanji,
+      getTooltipPlacement: () => placement,
+      saveLookup,
+    });
+    tooltip.start();
+    const ruby = makeRuby("今日");
+    ruby.setAttribute("data-ygana-word", "今日");
+    ruby.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    await settle();
+
+    const element = tooltipElement();
+    expect(element?.style.left).toBe("8px");
+    expect(element?.style.top).toBe("692px");
+
+    placement = "bottom-right";
+    tooltip.refresh();
+    await settle();
+    expect(element?.style.left).toBe("792px");
+    expect(element?.style.top).toBe("692px");
+
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 900 });
+    window.dispatchEvent(new Event("resize"));
+    expect(element?.style.left).toBe("692px");
+
+    const saveButton = document.querySelector<HTMLButtonElement>(".ygana-dictionary-save");
+    if (!saveButton) throw new Error("missing save button");
+    saveButton.click();
+    await settle();
+    expect(element?.querySelector(".ygana-dictionary-duplicate")).not.toBeNull();
+    expect(element?.style.left).toBe("692px");
+    expect(element?.style.top).toBe("592px");
+    tooltip.stop();
+  });
+
   it("removes the tooltip and listeners on stop", async () => {
     const tooltip = createDictionaryTooltip({
       getDictionary,

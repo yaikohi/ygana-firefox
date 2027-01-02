@@ -8,6 +8,7 @@ import {
   isReadingStyle,
   isShowIndividualKanji,
   isThemePreference,
+  isTooltipPlacement,
   isValidThemeColor,
   parseAppearance,
   resolveFuriganaBackground,
@@ -25,6 +26,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
     expect(DEFAULT_APPEARANCE).toEqual({
       theme: "light",
@@ -34,6 +36,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
   });
 
@@ -56,6 +59,7 @@ describe("appearance settings", () => {
       readingStyle: "large",
       hoverOnly: true,
       showIndividualKanji: false,
+      tooltipPlacement: "near-word",
     });
     expect(parseAppearance({ theme: "light", lightColor: "#abc", darkColor: "#def" })).toEqual({
       theme: "light",
@@ -65,6 +69,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
   });
 
@@ -87,6 +92,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
     expect(parseAppearance({ theme: "dark", lightColor: "red", darkColor: "#12345" })).toEqual({
       theme: "dark",
@@ -96,6 +102,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
     expect(parseAppearance({ theme: 42, lightColor: 123, darkColor: null })).toEqual({
       theme: "light",
@@ -105,6 +112,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable",
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word",
     });
     expect(parseAppearance("bad")).toEqual(DEFAULT_APPEARANCE);
     expect(parseAppearance(["bad"])).toEqual(DEFAULT_APPEARANCE);
@@ -192,6 +200,38 @@ describe("appearance settings", () => {
     expect(parseAppearance({ showIndividualKanji: "false" }).showIndividualKanji).toBe(true);
   });
 
+  it("accepts near-word and bottom-corner tooltip placements and defaults others to near-word", () => {
+    expect(isTooltipPlacement("near-word")).toBe(true);
+    expect(isTooltipPlacement("bottom-left")).toBe(true);
+    expect(isTooltipPlacement("bottom-right")).toBe(true);
+    expect(isTooltipPlacement("top-left")).toBe(false);
+    expect(isTooltipPlacement(undefined)).toBe(false);
+    expect(parseAppearance({}).tooltipPlacement).toBe("near-word");
+    expect(parseAppearance({ tooltipPlacement: "bottom-left" }).tooltipPlacement).toBe(
+      "bottom-left",
+    );
+    expect(parseAppearance({ tooltipPlacement: "bottom-right" }).tooltipPlacement).toBe(
+      "bottom-right",
+    );
+    expect(parseAppearance({ tooltipPlacement: "top-right" }).tooltipPlacement).toBe("near-word");
+    expect(
+      parseAppearance({
+        theme: "dark",
+        readingStyle: "large",
+        tooltipPlacement: "sideways",
+      }),
+    ).toEqual({
+      theme: "dark",
+      lightColor: "#0052a3",
+      darkColor: "#9ccaff",
+      readingScript: "hiragana",
+      readingStyle: "large",
+      hoverOnly: true,
+      showIndividualKanji: true,
+      tooltipPlacement: "near-word",
+    });
+  });
+
   it("validates hex colors only", () => {
     expect(isValidThemeColor("#06c")).toBe(true);
     expect(isValidThemeColor("#0066cc")).toBe(true);
@@ -210,6 +250,7 @@ describe("appearance settings", () => {
       readingStyle: "comfortable" as const,
       hoverOnly: false,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word" as const,
     };
     expect(resolveFuriganaColor(settings)).toBe("#111");
     expect(resolveFuriganaBackground(settings)).toBe("#fff");

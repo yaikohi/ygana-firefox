@@ -1071,6 +1071,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       const hiragana = document.querySelector('input[name="readingScript"][value="hiragana"]');
       const katakana = document.querySelector('input[name="readingScript"][value="katakana"]');
       const comfortable = document.querySelector('input[name="readingStyle"][value="comfortable"]');
+      const tooltipPlacement = document.querySelector('input[name="tooltipPlacement"]:checked');
       if (!hiragana || !katakana || !comfortable) return null;
       return {
         form: Boolean(document.getElementById("appearance-form")),
@@ -1078,6 +1079,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
         hiragana: hiragana.checked,
         katakana: katakana.checked,
         comfortable: comfortable.checked,
+        tooltipPlacement: tooltipPlacement?.value ?? null,
         previewSize: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-size") ?? null,
         hoverOnly: document.getElementById("hover-only")?.checked ?? null,
         lightColor: document.getElementById("light-color")?.value ?? null,
@@ -1091,6 +1093,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       state.hiragana &&
       !state.katakana &&
       state.comfortable &&
+      state.tooltipPlacement === "near-word" &&
       state.previewSize === "0.62em" &&
       state.hoverOnly === true &&
       state.lightColor === "#0052a3" &&
@@ -1110,6 +1113,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     const hoverOnly = document.getElementById("hover-only");
     hoverOnly.checked = true;
     hoverOnly.dispatchEvent(new Event("change", { bubbles: true }));
+    const tooltipPlacement = document.querySelector('input[name="tooltipPlacement"][value="bottom-left"]');
+    tooltipPlacement.checked = true;
+    tooltipPlacement.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
   `);
   await page.waitFor(
@@ -1128,6 +1134,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
         previewSize: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-size") ?? null,
         previewWeight: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-weight") ?? null,
         hoverOnly: document.getElementById("hover-only")?.checked ?? null,
+        tooltipPlacement: document.querySelector('input[name="tooltipPlacement"]:checked')?.value ?? null,
       };
     `,
     (state) =>
@@ -1139,7 +1146,8 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       state.large &&
       state.previewSize === "0.72em" &&
       state.previewWeight === "700" &&
-      state.hoverOnly === true,
+      state.hoverOnly === true &&
+      state.tooltipPlacement === "bottom-left",
   );
   const storedAppearance = await client.execute(`
     return browser.storage.local.get("appearance").then((stored) => stored.appearance ?? null);
@@ -1148,6 +1156,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(storedAppearance?.readingScript, "katakana", "stored reading script");
   assert.equal(storedAppearance?.readingStyle, "large", "stored reading style");
   assert.equal(storedAppearance?.hoverOnly, true, "stored hover-only mode");
+  assert.equal(storedAppearance?.tooltipPlacement, "bottom-left", "stored tooltip placement");
   assert.equal(storedAppearance?.version, 2, "stored appearance version");
   assert.equal(
     await client
@@ -1846,8 +1855,16 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       const save = tooltip?.querySelector(".ygana-dictionary-save");
       if (!tooltip || tooltip.hidden || !save) return null;
       const saveRect = save.getBoundingClientRect();
+      const tooltipRect = tooltip.getBoundingClientRect();
+      const style = getComputedStyle(tooltip);
       return {
         text: save.textContent ?? "",
+        left: parseFloat(style.left),
+        top: parseFloat(style.top),
+        bottomGap: Math.round(innerHeight - tooltipRect.bottom),
+        rightGap: Math.round(innerWidth - tooltipRect.right),
+        viewportWidth: innerWidth,
+        viewportHeight: innerHeight,
         tooltipText: tooltip.textContent ?? "",
         tooltipPointerEvents: getComputedStyle(tooltip).pointerEvents,
         savePointerEvents: getComputedStyle(save).pointerEvents,
@@ -1858,6 +1875,12 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     (value) => value !== null && value.text === "Save" && value.saveX > 0 && value.saveY > 0,
   );
   assert.ok(tooltipSave.tooltipText.includes("今日"), "tooltip shows hovered word before save");
+  assert.ok(near(tooltipSave.left, 8), `pinned tooltip left: ${tooltipSave.left}`);
+  assert.ok(
+    near(tooltipSave.bottomGap, 8, 1),
+    `pinned tooltip bottom gap: ${tooltipSave.bottomGap}`,
+  );
+  assert.ok(tooltipSave.left >= 0 && tooltipSave.top >= 0, "pinned tooltip stays in viewport");
   assert.equal(tooltipSave.tooltipPointerEvents, "none", "tooltip background stays click-through");
   assert.equal(tooltipSave.savePointerEvents, "auto", "tooltip Save button is interactive");
   const midpoint = {
@@ -1938,15 +1961,30 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   const duplicatePrompt = await page.waitFor(
     "tooltip duplicate prompt",
     `
+      const tooltip = document.querySelector(".ygana-dictionary-tooltip");
       const prompt = document.querySelector(".ygana-dictionary-duplicate");
-      if (!prompt) return null;
+      if (!tooltip || !prompt) return null;
+      const tooltipRect = tooltip.getBoundingClientRect();
+      const style = getComputedStyle(tooltip);
       return {
         text: prompt.textContent ?? "",
         decisions: [...prompt.querySelectorAll(".ygana-dictionary-duplicate-button")].map((button) => button.textContent ?? ""),
+        left: parseFloat(style.left),
+        top: parseFloat(style.top),
+        bottomGap: Math.round(innerHeight - tooltipRect.bottom),
       };
     `,
     (value) => value !== null && value.decisions.includes("Keep existing"),
   );
+  assert.ok(
+    near(duplicatePrompt.left, 8),
+    `duplicate prompt tooltip left: ${duplicatePrompt.left}`,
+  );
+  assert.ok(
+    near(duplicatePrompt.bottomGap, 8, 1),
+    `duplicate prompt pinned bottom gap: ${duplicatePrompt.bottomGap}`,
+  );
+  assert.ok(duplicatePrompt.top >= 0, "duplicate prompt tooltip stays in viewport");
   assert.ok(duplicatePrompt.text.includes("Existing"), "duplicate prompt shows existing context");
   assert.ok(duplicatePrompt.text.includes("Incoming"), "duplicate prompt shows incoming context");
   assert.deepEqual(

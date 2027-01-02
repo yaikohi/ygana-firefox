@@ -1,4 +1,4 @@
-import type { ReadingScript } from "../core/appearance";
+import type { ReadingScript, TooltipPlacement } from "../core/appearance";
 import {
   lookupKanjiEntries,
   lookupWordEntry,
@@ -13,7 +13,7 @@ import type {
   SaveWordOutcome,
   SavedWord,
 } from "../core/vocabulary";
-import { clampTooltipPosition } from "../core/tooltip-position";
+import { positionTooltip } from "../core/tooltip-position";
 import { isExcluded } from "./excluded";
 
 const TOOLTIP_CLASS = "ygana-dictionary-tooltip";
@@ -24,6 +24,7 @@ interface DictionaryTooltipOptions {
   getWordDictionary: () => Promise<WordDictionary>;
   getReadingScript: () => ReadingScript;
   getShowIndividualKanji: () => boolean;
+  getTooltipPlacement?: () => TooltipPlacement;
   onLookup?: (lookup: LookupSnapshot, hoveredAt: number) => void;
   isSaved?: (word: string, reading: string) => Promise<boolean>;
   saveLookup?: (
@@ -348,6 +349,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
           void handleSave(decision);
         },
       );
+      reposition();
       return;
     }
     renderAction(
@@ -360,6 +362,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
           }
         : null,
     );
+    reposition();
   };
 
   const handleSave = async (decision?: DuplicateDecision): Promise<void> => {
@@ -401,7 +404,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     }
   };
 
-  const position = (ruby: HTMLElement, element: HTMLElement): void => {
+  function position(ruby: HTMLElement, element: HTMLElement): void {
     const wasHidden = element.hidden;
     element.hidden = false;
     element.style.visibility = "hidden";
@@ -415,7 +418,9 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     const anchorWidth = anchorRect.width || anchorRect.right - anchorRect.left;
     const tooltipWidth = tooltipRect.width || element.offsetWidth;
     const tooltipHeight = tooltipRect.height || element.offsetHeight;
-    const position = clampTooltipPosition(
+    const placement = options.getTooltipPlacement?.() ?? "near-word";
+    const position = positionTooltip(
+      placement,
       { left: anchorRect.left, top: anchorRect.top, bottom: anchorRect.bottom, width: anchorWidth },
       { width: tooltipWidth, height: tooltipHeight },
       viewport,
@@ -424,7 +429,16 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     element.style.top = `${position.top}px`;
     element.style.visibility = "";
     if (wasHidden) element.hidden = false;
-  };
+  }
+
+  function reposition(): void {
+    if (!visible || !activeRuby || !tooltip) return;
+    position(activeRuby, tooltip);
+  }
+
+  function onViewportResize(): void {
+    reposition();
+  }
 
   const showFor = async (ruby: HTMLElement, force = false, record = true): Promise<void> => {
     cancelPointerHide();
@@ -499,9 +513,9 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     activeHoveredAt = Date.now();
     savedVisible = false;
     duplicatePrompt = null;
+    renderActionArea(element);
     position(ruby, element);
     visible = true;
-    renderActionArea(element);
     if (record) options.onLookup?.(lookup, activeHoveredAt);
     void refreshSavedState();
   };
@@ -624,6 +638,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
       doc.addEventListener("focusin", onFocusIn);
       doc.addEventListener("focusout", onFocusOut);
       doc.addEventListener("keydown", onKeyDown);
+      doc.defaultView?.addEventListener("resize", onViewportResize);
     },
     stop() {
       if (started) {
@@ -633,6 +648,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
         doc.removeEventListener("focusin", onFocusIn);
         doc.removeEventListener("focusout", onFocusOut);
         doc.removeEventListener("keydown", onKeyDown);
+        doc.defaultView?.removeEventListener("resize", onViewportResize);
         started = false;
       }
       hide();

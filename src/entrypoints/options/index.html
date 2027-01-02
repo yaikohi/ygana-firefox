@@ -175,6 +175,30 @@
               <input type="checkbox" id="show-individual-kanji" name="showIndividualKanji" />
             </label>
           </fieldset>
+          <fieldset class="field-card">
+            <legend>Tooltip position</legend>
+            <div class="segmented segmented-3">
+              <label class="segment"
+                ><input type="radio" name="tooltipPlacement" value="near-word" /><span
+                  >Near word</span
+                ></label
+              >
+              <label class="segment"
+                ><input type="radio" name="tooltipPlacement" value="bottom-left" /><span
+                  >Bottom left</span
+                ></label
+              >
+              <label class="segment"
+                ><input type="radio" name="tooltipPlacement" value="bottom-right" /><span
+                  >Bottom right</span
+                ></label
+              >
+            </div>
+            <p class="hint"
+              >Near word follows the hovered or focused word. Bottom corners pin the tooltip to the
+              page viewport. Near word is the default.</p
+            >
+          </fieldset>
         </section>
 
         <div class="actions">
