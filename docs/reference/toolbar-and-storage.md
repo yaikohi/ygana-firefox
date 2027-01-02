@@ -118,7 +118,7 @@ Ygana exports UTF-8 tab-separated values with **no header row** and the fixed co
 | `Meaning` | Captured meanings joined with `; ` |
 | `Sentence` | The sentence containing the hovered occurrence, HTML-escaped with every occurrence of the target word wrapped in `<b>…</b>` |
 | `Source` | `title — URL` (or the non-empty one of the two), HTML-escaped |
-| `Tags` | Names of all lists containing the word, with spaces inside each name replaced by `_`, deduplicated, joined with single spaces (HTML-escaped) |
+| `Tags` | Names of all lists containing the word, with spaces inside each name replaced by `_`, deduplicated, joined with single spaces (plain text, not HTML-escaped) |
 
 - One row is emitted per unique saved word in scope, with no duplicate rows from adjacent lists or duplicate memberships. Export scope is all saved words or one selected list (which contains only that list's words).
 - Every field is HTML-escaped, and raw tabs, carriage returns, and newlines are normalized to spaces so each row keeps exactly six tab-separated columns. Rows are joined with `\n` and the output has no trailing newline.

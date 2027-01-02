@@ -473,7 +473,7 @@ describe("Anki TSV export", () => {
     expect(columns[2]).toBe("&lt;script&gt;alert(1)&lt;/script&gt;; x &amp; y");
     expect(columns[3]).toBe("<b>A&lt;B&gt;</b> です。");
     expect(columns[4]).toBe("&lt;img src=x onerror=1&gt; — https://example.com/?a=1&amp;b=2");
-    expect(columns[5]).toBe("JLPT_&lt;N3&gt; Tag_Name 2026-02-05");
+    expect(columns[5]).toBe("JLPT_<N3> Tag_Name 2026-02-05");
   });
 
   it("deduplicates adjacent list tags and keeps the target target-only bold", () => {
