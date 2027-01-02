@@ -1,3 +1,5 @@
+import type { TooltipPlacement } from "./appearance";
+
 interface AnchorRect {
   left: number;
   top: number;
@@ -44,4 +46,23 @@ export function clampTooltipPosition(
   }
   top = Math.min(Math.max(top, margin), maxTop);
   return { left, top };
+}
+
+export function positionTooltip(
+  placement: TooltipPlacement,
+  anchor: AnchorRect,
+  tooltip: TooltipSize,
+  viewport: ViewportSize,
+  options: TooltipPositionOptions = {},
+): TooltipPosition {
+  if (placement === "near-word") {
+    return clampTooltipPosition(anchor, tooltip, viewport, options);
+  }
+  const margin = options.margin ?? 8;
+  const maxLeft = Math.max(margin, viewport.width - tooltip.width - margin);
+  const maxTop = Math.max(margin, viewport.height - tooltip.height - margin);
+  return {
+    left: placement === "bottom-left" ? margin : maxLeft,
+    top: maxTop,
+  };
 }

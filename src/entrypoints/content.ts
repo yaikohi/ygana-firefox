@@ -126,6 +126,7 @@ export default defineContentScript({
       getDictionary,
       getWordDictionary,
       getShowIndividualKanji: () => appearance.showIndividualKanji,
+      getTooltipPlacement: () => appearance.tooltipPlacement,
       getReadingScript: () => appearance.readingScript,
       getContextSentence: (ruby) => extractContextSentence(ruby, document),
       getSource: () => ({ title: document.title, url: location.href }),

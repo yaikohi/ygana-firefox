@@ -64,6 +64,19 @@ describe("options appearance form", () => {
     }
     expect(doc.querySelector("fieldset .segmented-3")).not.toBeNull();
 
+    for (const value of ["near-word", "bottom-left", "bottom-right"]) {
+      const radio = doc.querySelector<HTMLInputElement>(
+        `input[name="tooltipPlacement"][value="${value}"]`,
+      );
+      expect(radio).not.toBeNull();
+      expect(radio?.closest("label")?.textContent?.trim()).not.toBe("");
+    }
+    expect(
+      [...doc.querySelectorAll("legend")].some((legend) =>
+        legend.textContent?.includes("Tooltip position"),
+      ),
+    ).toBe(true);
+
     expect(doc.querySelector('label[for="light-color"]')?.textContent).toContain("Light");
     expect(doc.querySelector('label[for="dark-color"]')?.textContent).toContain("Dark");
     expect(doc.querySelector<HTMLInputElement>("#light-color")?.type).toBe("color");
@@ -111,6 +124,10 @@ describe("options appearance form", () => {
     expect(doc.querySelector<HTMLInputElement>("#dark-color")?.value).toBe("#9ccaff");
     expect(doc.querySelector<HTMLInputElement>("#hover-only")?.checked).toBe(true);
     expect(doc.querySelector<HTMLInputElement>("#show-individual-kanji")?.checked).toBe(true);
+    expect(
+      doc.querySelector<HTMLInputElement>('input[name="tooltipPlacement"][value="near-word"]')
+        ?.checked,
+    ).toBe(true);
 
     const dark = doc.querySelector<HTMLInputElement>('input[value="dark"]');
     if (!dark) throw new Error("missing dark radio");
@@ -149,6 +166,13 @@ describe("options appearance form", () => {
     showIndividualKanji.checked = false;
     showIndividualKanji.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
+    const bottomLeft = doc.querySelector<HTMLInputElement>(
+      'input[name="tooltipPlacement"][value="bottom-left"]',
+    );
+    if (!bottomLeft) throw new Error("missing bottom-left tooltip placement radio");
+    bottomLeft.checked = true;
+    bottomLeft.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
 
     expect((await fakeBrowser.storage.local.get(APPEARANCE_KEY))[APPEARANCE_KEY]).toEqual({
       theme: "dark",
@@ -158,6 +182,7 @@ describe("options appearance form", () => {
       readingStyle: "large",
       hoverOnly: false,
       showIndividualKanji: false,
+      tooltipPlacement: "bottom-left",
       version: APPEARANCE_VERSION,
     });
     expect(doc.getElementById("preview")?.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.72em");
@@ -175,6 +200,7 @@ describe("options appearance form", () => {
         readingStyle: "large",
         hoverOnly: true,
         showIndividualKanji: false,
+        tooltipPlacement: "bottom-right",
       },
     });
     const storedDoc = parseOptionsPage();
@@ -198,6 +224,11 @@ describe("options appearance form", () => {
     expect(storedDoc.querySelector<HTMLInputElement>("#show-individual-kanji")?.checked).toBe(
       false,
     );
+    expect(
+      storedDoc.querySelector<HTMLInputElement>(
+        'input[name="tooltipPlacement"][value="bottom-right"]',
+      )?.checked,
+    ).toBe(true);
 
     await fakeBrowser.storage.local.set({
       [APPEARANCE_KEY]: {
@@ -231,6 +262,11 @@ describe("options appearance form", () => {
     expect(invalidDoc.querySelector<HTMLInputElement>("#show-individual-kanji")?.checked).toBe(
       true,
     );
+    expect(
+      invalidDoc.querySelector<HTMLInputElement>(
+        'input[name="tooltipPlacement"][value="near-word"]',
+      )?.checked,
+    ).toBe(true);
   });
 
   it("reflects saved settings again on a fresh options page load", async () => {
@@ -265,6 +301,13 @@ describe("options appearance form", () => {
     showIndividualKanji.checked = false;
     showIndividualKanji.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
+    const bottomRight = firstDoc.querySelector<HTMLInputElement>(
+      'input[name="tooltipPlacement"][value="bottom-right"]',
+    );
+    if (!bottomRight) throw new Error("missing bottom-right tooltip placement radio");
+    bottomRight.checked = true;
+    bottomRight.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
 
     const reloadedDoc = parseOptionsPage();
     await initAppearanceForm(reloadedDoc, createAppearanceStore(fakeBrowser.storage.local));
@@ -285,6 +328,11 @@ describe("options appearance form", () => {
     expect(reloadedDoc.querySelector<HTMLInputElement>("#show-individual-kanji")?.checked).toBe(
       false,
     );
+    expect(
+      reloadedDoc.querySelector<HTMLInputElement>(
+        'input[name="tooltipPlacement"][value="bottom-right"]',
+      )?.checked,
+    ).toBe(true);
   });
 
   it("groups appearance controls, explains settings, and shows a live preview", async () => {
@@ -408,6 +456,16 @@ describe("options appearance form", () => {
     const doc = parseOptionsPage();
     for (const radio of doc.querySelectorAll('input[name="readingStyle"]')) radio.remove();
     expect(readAppearanceForm(doc).readingStyle).toBe("comfortable");
+  });
+
+  it("falls back to the base tooltip placement when placement radios are missing", () => {
+    const doc = parseOptionsPage();
+    for (const radio of doc.querySelectorAll('input[name="tooltipPlacement"]')) radio.remove();
+    expect(readAppearanceForm(doc).tooltipPlacement).toBe("near-word");
+    expect(
+      readAppearanceForm(doc, { ...DEFAULT_APPEARANCE, tooltipPlacement: "bottom-left" })
+        .tooltipPlacement,
+    ).toBe("bottom-left");
   });
 
   it("renders defaults and disables controls while saved settings load", async () => {

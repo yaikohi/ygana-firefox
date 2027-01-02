@@ -3,6 +3,7 @@ import {
   isReadingScript,
   isReadingStyle,
   isThemePreference,
+  isTooltipPlacement,
   isValidThemeColor,
   resolveFuriganaBackground,
   resolveFuriganaColor,
@@ -11,6 +12,7 @@ import {
   type ReadingScript,
   type ReadingStyle,
   type ThemePreference,
+  type TooltipPlacement,
 } from "../core/appearance";
 import { toHiragana, toKatakana } from "../core/kanji";
 import type { AppearanceStore } from "./appearance-store";
@@ -39,6 +41,13 @@ function readReadingScript(doc: Document, fallback: ReadingScript): ReadingScrip
 function readReadingStyle(doc: Document, fallback: ReadingStyle): ReadingStyle {
   for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="readingStyle"]')) {
     if (input.checked && isReadingStyle(input.value)) return input.value;
+  }
+  return fallback;
+}
+
+function readTooltipPlacement(doc: Document, fallback: TooltipPlacement): TooltipPlacement {
+  for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="tooltipPlacement"]')) {
+    if (input.checked && isTooltipPlacement(input.value)) return input.value;
   }
   return fallback;
 }
@@ -120,6 +129,7 @@ export function readAppearanceForm(
     readingStyle: readReadingStyle(doc, base.readingStyle),
     hoverOnly: readCheckbox(doc, "#hover-only", base.hoverOnly),
     showIndividualKanji: readCheckbox(doc, "#show-individual-kanji", base.showIndividualKanji),
+    tooltipPlacement: readTooltipPlacement(doc, base.tooltipPlacement),
   };
 }
 
@@ -132,6 +142,9 @@ function fillAppearanceForm(doc: Document, settings: AppearanceSettings): void {
   }
   for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="readingStyle"]')) {
     input.checked = input.value === settings.readingStyle;
+  }
+  for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="tooltipPlacement"]')) {
+    input.checked = input.value === settings.tooltipPlacement;
   }
   const lightColor = doc.querySelector<HTMLInputElement>("#light-color");
   if (lightColor) lightColor.value = toColorInputValue(settings.lightColor);

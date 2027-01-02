@@ -36,6 +36,7 @@ describe("appearance store", () => {
       readingStyle: "large" as const,
       hoverOnly: true,
       showIndividualKanji: true,
+      tooltipPlacement: "bottom-left" as const,
     };
 
     expect(await store.save(settings)).toEqual(settings);
@@ -79,6 +80,7 @@ describe("appearance store", () => {
       readingStyle: "compact" as const,
       hoverOnly: false,
       showIndividualKanji: true,
+      tooltipPlacement: "near-word" as const,
     };
     const second = {
       theme: "dark" as const,
@@ -88,6 +90,7 @@ describe("appearance store", () => {
       readingStyle: "comfortable" as const,
       hoverOnly: true,
       showIndividualKanji: false,
+      tooltipPlacement: "bottom-right" as const,
     };
 
     await Promise.all([store.save(first), store.save(second)]);

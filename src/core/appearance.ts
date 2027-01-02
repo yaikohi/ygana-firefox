@@ -4,6 +4,7 @@ export const APPEARANCE_VERSION = 2;
 export type ThemePreference = "light" | "dark";
 export type ReadingScript = "hiragana" | "katakana";
 export type ReadingStyle = "compact" | "comfortable" | "large";
+export type TooltipPlacement = "near-word" | "bottom-left" | "bottom-right";
 
 interface ReadingStyleMetrics {
   fontSize: string;
@@ -45,6 +46,7 @@ export interface AppearanceSettings {
   readingStyle: ReadingStyle;
   hoverOnly: boolean;
   showIndividualKanji: boolean;
+  tooltipPlacement: TooltipPlacement;
 }
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
@@ -55,6 +57,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   readingStyle: "comfortable",
   hoverOnly: true,
   showIndividualKanji: true,
+  tooltipPlacement: "near-word",
 };
 
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -83,6 +86,10 @@ export function isShowIndividualKanji(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
+export function isTooltipPlacement(value: unknown): value is TooltipPlacement {
+  return value === "near-word" || value === "bottom-left" || value === "bottom-right";
+}
+
 export function parseAppearance(value: unknown): AppearanceSettings {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return { ...DEFAULT_APPEARANCE };
@@ -109,6 +116,9 @@ export function parseAppearance(value: unknown): AppearanceSettings {
     showIndividualKanji: isShowIndividualKanji(stored.showIndividualKanji)
       ? stored.showIndividualKanji
       : DEFAULT_APPEARANCE.showIndividualKanji,
+    tooltipPlacement: isTooltipPlacement(stored.tooltipPlacement)
+      ? stored.tooltipPlacement
+      : DEFAULT_APPEARANCE.tooltipPlacement,
   };
 }
 

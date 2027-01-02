@@ -169,6 +169,77 @@ describe("content dictionary tooltip", () => {
     expect(tooltipElement()?.textContent).toContain("イマ");
   });
 
+  it("updates a visible tooltip placement live when the appearance changes", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1000 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.classList.contains("ygana-dictionary-tooltip")) {
+        return {
+          left: 0,
+          top: 0,
+          right: 200,
+          bottom: 100,
+          width: 200,
+          height: 100,
+          x: 0,
+          y: 0,
+          toJSON() {},
+        } as DOMRect;
+      }
+      if (this.classList.contains("ygana-ruby")) {
+        return {
+          left: 900,
+          top: 700,
+          right: 920,
+          bottom: 720,
+          width: 20,
+          height: 20,
+          x: 900,
+          y: 700,
+          toJSON() {},
+        } as DOMRect;
+      }
+      return {
+        left: 0,
+        top: 0,
+        right: 0,
+        bottom: 0,
+        width: 0,
+        height: 0,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      } as DOMRect;
+    });
+    document.body.innerHTML = "<p>今日はいい天気ですね。</p>";
+    startContent();
+    await settle();
+
+    const ruby = document.querySelector<HTMLElement>("ruby.ygana-ruby");
+    if (!ruby) throw new Error("missing ruby");
+    ruby.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+    await settle();
+    const element = tooltipElement();
+    expect(element?.style.left).toBe("792px");
+    expect(element?.style.top).toBe("592px");
+
+    await fakeBrowser.storage.local.set({
+      [APPEARANCE_KEY]: { tooltipPlacement: "bottom-left" },
+    });
+    await settle();
+    expect(element?.style.left).toBe("8px");
+    expect(element?.style.top).toBe("692px");
+
+    await fakeBrowser.storage.local.set({
+      [APPEARANCE_KEY]: { tooltipPlacement: "bottom-right", theme: "dark" },
+    });
+    await settle();
+    expect(element?.style.left).toBe("792px");
+    expect(element?.style.top).toBe("692px");
+  });
+
   it("honors the individual kanji option and refreshes a visible tooltip when toggled", async () => {
     await fakeBrowser.storage.local.set({
       [APPEARANCE_KEY]: { showIndividualKanji: false },
