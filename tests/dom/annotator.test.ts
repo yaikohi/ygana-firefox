@@ -522,4 +522,103 @@ describe("annotator", () => {
     expect(document.getElementById("a")?.textContent).toBe("きれいからありがとう");
     expect(document.getElementById("b")?.textContent).toBe("テスト");
   });
+
+  it("batches tokenization across prepared groups", async () => {
+    document.body.innerHTML = "<p>今日は</p><p>天気ですね。</p><p>今日は</p>";
+    const base = fakeTokenizer();
+    const batch = vi.fn(async (texts: readonly string[]) => {
+      const results: Array<readonly Token[]> = [];
+      for (const text of texts) results.push(await base.tokenize(text));
+      return results;
+    });
+    const annotator = createAnnotator(async () => ({ ...base, tokenizeBatch: batch }));
+    await annotator.processRoots([document.body]);
+
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(batch).toHaveBeenCalledWith(["今日は", "天気ですね。", "今日は"]);
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(3);
+  });
+
+  it("waits for an asynchronous batch tokenizer before annotating", async () => {
+    document.body.innerHTML = "<p>今日は</p><p>天気ですね。</p>";
+    const base = fakeTokenizer();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const annotator = createAnnotator(async () => ({
+      ...base,
+      tokenizeBatch: async (texts) => {
+        await gate;
+        const results: Array<readonly Token[]> = [];
+        for (const text of texts) results.push(await base.tokenize(text));
+        return results;
+      },
+    }));
+
+    const processing = annotator.processRoots([document.body]);
+    await Promise.resolve();
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(0);
+    release();
+    await processing;
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(2);
+  });
+
+  it("defers offscreen groups until they approach the viewport", async () => {
+    const paragraphs = Array.from(
+      { length: 81 },
+      (_, index) => `<p id="p${index}">今日は</p>`,
+    ).join("");
+    document.body.innerHTML = paragraphs;
+    for (const paragraph of document.querySelectorAll("p")) {
+      const visible = paragraph.id === "p0";
+      paragraph.getBoundingClientRect = () =>
+        (visible
+          ? { top: 0, bottom: 20, left: 0, right: 100, width: 100, height: 20 }
+          : { top: 2000, bottom: 2020, left: 0, right: 100, width: 100, height: 20 }) as DOMRect;
+    }
+    const observers: Array<{ callback: IntersectionObserverCallback; targets: Set<Element> }> = [];
+    class FakeIntersectionObserver {
+      constructor(callback: IntersectionObserverCallback) {
+        this.targets = new Set();
+        observers.push({ callback, targets: this.targets });
+      }
+      private targets: Set<Element>;
+      observe(target: Element) {
+        this.targets.add(target);
+      }
+      unobserve(target: Element) {
+        this.targets.delete(target);
+      }
+      disconnect() {
+        this.targets.clear();
+      }
+      takeRecords() {
+        return [];
+      }
+      root = null;
+      rootMargin = "0px";
+      thresholds = [0];
+    }
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+    try {
+      const annotator = createAnnotator(async () => fakeTokenizer(), { deferOffscreen: true });
+      await annotator.processRoots([document.body]);
+      expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(1);
+      expect(observers).toHaveLength(1);
+      expect(observers[0]?.targets.size).toBe(80);
+
+      const deferred = document.getElementById("p80")!;
+      observers[0]?.callback(
+        [{ isIntersecting: true, target: deferred } as unknown as IntersectionObserverEntry],
+        observers[0] as unknown as IntersectionObserver,
+      );
+      for (let i = 0; i < 60; i++) await Promise.resolve();
+      expect(deferred.querySelectorAll("ruby.ygana-ruby")).toHaveLength(1);
+      expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(2);
+      expect(observers[0]?.targets.has(deferred)).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -23,9 +23,12 @@ import {
 const loadTokenizer = vi.fn();
 
 vi.mock("../../src/core/tokenizer", () => ({
+  installFetchXmlHttpRequest: () => {},
   loadTokenizer: (...args: unknown[]) => loadTokenizer(...args),
 }));
 
+import background from "../../src/entrypoints/background";
+import { installBackgroundListeners } from "./background-test-helper";
 import content from "../../src/entrypoints/content";
 
 const startContent = () => (content as unknown as { main: () => void }).main();
@@ -45,7 +48,7 @@ function fakeTokenizer(): JapaneseTokenizer {
 }
 
 async function settle(): Promise<void> {
-  for (let i = 0; i < 12; i++) await Promise.resolve();
+  for (let i = 0; i < 120; i++) await Promise.resolve();
 }
 
 function styleVar(name: string): string {
@@ -64,6 +67,8 @@ describe("content furigana theme colors", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     fakeBrowser.reset();
+    installBackgroundListeners();
+    background.main();
     loadTokenizer.mockReset();
     loadTokenizer.mockResolvedValue(fakeTokenizer());
     happyDom.setURL("http://localhost:8765/test.html");

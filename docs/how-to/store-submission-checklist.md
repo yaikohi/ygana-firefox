@@ -6,13 +6,13 @@ Last audited: 2026-12-31 against version `0.1.0` (AMO unlisted version submitted
 
 ## 1. Code, bundling, and architecture
 
-- [x] **No remote code execution:** no remote scripts, network fetches of code, or dynamic execution of externally fetched JavaScript/WebAssembly. The only `web-ext lint` warning is `DANGEROUS_EVAL` for the bundled lodash `Function("return this")()` fallback inside the kuromoji content-script bundle, which is unreachable when `globalThis` exists.
+- [x] **No remote code execution:** no remote scripts, network fetches of code, or dynamic execution of externally fetched JavaScript/WebAssembly. The build replaces kuromoji's `Function("return this")()` global-root fallback with `globalThis`, `web-ext lint` reports zero warnings, and artifact verification rejects any packaged `Function` constructor or `eval` call.
 - [x] **Manifest compatibility:**
   - [x] Chrome: Manifest V3 with `background.service_worker`.
   - [x] Firefox: Manifest V3 with `background.scripts`, `browser_specific_settings.gecko.id` (`ygana@ygana.local`), and `data_collection_permissions.required: ["none"]`.
 - [x] **No obfuscation:** TypeScript source is readable; Vite emits minified but unobfuscated bundles.
 - [x] **Reproducible source archive (Firefox / AMO):** `task package` produces `.output/ygana-<version>-sources.zip` containing `README.md`, `package-lock.json`, `Taskfile.yml`, `mise.toml`, `wxt.config.ts`, `src/`, `tests/`, `scripts/`, `modules/`, `docs/`, `specs/`, and `data/`; build instructions are in `README.md` and `docs/reference/build-artifacts-and-commands.md`. `task sign` uploads this archive with `--upload-source-code`.
-- [x] **Unmodified third-party dependencies (Firefox):** `kuromoji` comes from npm unmodified; the only adaptation is the local `src/shims/path.ts` Vite alias. KANJIDIC2 and JMdict data are committed with CC BY-SA 4.0 notices under `data/`.
+- [x] **Unmodified third-party dependencies (Firefox):** `kuromoji` comes from npm unmodified; adaptations are the local `src/shims/path.ts` Vite alias and the build-time `modules/global-root-fallback.ts` plugin that replaces the `Function("return this")()` fallback with `globalThis`. KANJIDIC2 and JMdict data are committed with CC BY-SA 4.0 notices under `data/`.
 
 ## 2. Permissions and purpose
 

@@ -1,12 +1,14 @@
 import { defineConfig } from "wxt";
 import { fileURLToPath } from "node:url";
 import { webAccessibleDictionaryAssetPaths } from "./modules/dictionary-assets";
+import { replaceGlobalRootFallback } from "./modules/global-root-fallback";
 
 export default defineConfig({
   srcDir: "src",
   imports: false,
   manifestVersion: 3,
   vite: () => ({
+    plugins: [replaceGlobalRootFallback()],
     define: {
       global: "globalThis",
     },

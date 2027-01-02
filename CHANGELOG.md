@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Move kuromoji tokenization and JMdict/KANJIDIC2 dictionary loading into the background script; content scripts request results through batched runtime messages, and large pages defer offscreen groups until they approach the viewport.
+- Replace kuromoji's `Function("return this")()` global-root fallback at build time so packaged scripts have no `Function` constructor or `eval` usage and `web-ext lint` reports zero warnings.
+
 ## 0.1.0 - 2026-12-31
 
 ### Features

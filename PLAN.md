@@ -71,9 +71,9 @@ Verify: `task check`; toggle off/on on two sites; restart Firefox and confirm st
 ## Phase 3 — Performance pass
 
 Product:
-- [ ] Move tokenizer + dictionary load into a background page/worker; content script sends text, receives tokens
-- [ ] Only scan visible/needed nodes; batch processing on long pages
-- [ ] Measure before/after on a long Japanese Wikipedia article or GitHub issue thread
+- [x] Move tokenizer + dictionary load into a background page/worker; content script sends text, receives tokens ([spec](specs/030-background-performance.md))
+- [x] Only scan visible/needed nodes; batch processing on long pages ([spec](specs/030-background-performance.md))
+- [x] Measure before/after on a long Japanese Wikipedia article or GitHub issue thread ([spec](specs/030-background-performance.md))
 
 Pi practice:
 - [ ] Define the measurement with pi before changing code ("what proves it's faster?")
@@ -125,7 +125,7 @@ Product:
 - [ ] Create 1280×800 store-listing screenshots and a 440×280 promotional tile, and add screenshots to README
 - [ ] Improve the toolbar icon's on/off state indicator: replace the overlapping red ON badge with a clearer ON/OFF design that stays legible at 16/32px and matches the Wiped Glass icon
 - [ ] Re-audit manifest permissions for least privilege (`storage`, `tabs`, `<all_urls>` content scripts), confirm `tabs` cannot be narrowed without losing same-host broadcasts, and keep permission justifications and Chrome User Data disclosures aligned with the store checklists
-- [ ] Remove the bundled `Function("return this")()` fallback (via build-time replacement, not dependency edits) so the package has zero `Function` constructor usage and `web-ext lint` reports no `DANGEROUS_EVAL` warning
+- [x] Remove the bundled `Function("return this")()` fallback (via build-time replacement, not dependency edits) so the package has zero `Function` constructor usage and `web-ext lint` reports no `DANGEROUS_EVAL` warning ([spec](specs/030-background-performance.md))
 - [ ] Register/verify store accounts (Chrome Web Store publisher and AMO account linked to `ygana@ygana.local`), submit Firefox and Chrome listings, and record a clean-install smoke test of the submitted artifacts in Firefox and Chrome 120+ in `docs/how-to/store-submission-checklist.md`
 
 Pi practice:

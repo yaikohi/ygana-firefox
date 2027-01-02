@@ -7,9 +7,12 @@ import type { JapaneseTokenizer } from "../../src/core/tokenizer";
 const loadTokenizer = vi.fn();
 
 vi.mock("../../src/core/tokenizer", () => ({
+  installFetchXmlHttpRequest: () => {},
   loadTokenizer: (...args: unknown[]) => loadTokenizer(...args),
 }));
 
+import background from "../../src/entrypoints/background";
+import { installBackgroundListeners } from "./background-test-helper";
 import content from "../../src/entrypoints/content";
 
 const startContent = () => (content as unknown as { main: () => void }).main();
@@ -43,13 +46,15 @@ function fakeTokenizer(): JapaneseTokenizer {
 }
 
 async function settle(): Promise<void> {
-  for (let i = 0; i < 12; i++) await Promise.resolve();
+  for (let i = 0; i < 120; i++) await Promise.resolve();
 }
 
 describe("content entrypoint", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     fakeBrowser.reset();
+    installBackgroundListeners();
+    background.main();
     loadTokenizer.mockReset();
     happyDom.setURL("http://localhost:8765/test.html");
     document.head.innerHTML = "";

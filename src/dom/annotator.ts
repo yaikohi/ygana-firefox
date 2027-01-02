@@ -1,4 +1,4 @@
-import { collectKanaCandidates, planTextRun, type Segment } from "../core/annotate";
+import { collectKanaCandidates, planTextRun, type Segment, type Token } from "../core/annotate";
 import type { ReadingScript } from "../core/appearance";
 import { containsJapanese, containsKanji, toHiragana, toKatakana } from "../core/kanji";
 import type { JapaneseTokenizer } from "../core/tokenizer";
@@ -15,6 +15,13 @@ interface AnnotatorOptions {
   isActive?: () => boolean;
   getReadingScript?: () => ReadingScript;
   hasWordEntry?: (word: string) => Promise<boolean>;
+  deferOffscreen?: boolean;
+}
+
+interface PreparedGroup {
+  group: Text[];
+  snapshot: string[];
+  joined: string;
 }
 
 function convertReading(text: string, script: ReadingScript): string {
@@ -75,6 +82,10 @@ function isBlockBoundary(element: Element): boolean {
   return BLOCK_TAGS.has(element.tagName.toLowerCase());
 }
 
+const BATCH_SIZE = 12;
+const DEFER_THRESHOLD = 80;
+const VIEWPORT_MARGIN = 300;
+
 function isFlexOrGridContainer(element: Element | null): boolean {
   let current = element;
   while (current) {
@@ -103,6 +114,47 @@ export function createAnnotator(
   const owned = new WeakSet<Node>();
   const isActive = options.isActive ?? (() => true);
   const getReadingScript = options.getReadingScript ?? (() => "hiragana");
+  const pendingGroups = new Map<Element, Text[][]>();
+  let visibilityObserver: IntersectionObserver | null = null;
+
+  function nearViewport(element: Element | null): boolean {
+    if (!element) return true;
+    const view = element.ownerDocument.defaultView;
+    if (!view) return true;
+    const rect = element.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0 && rect.top === 0 && rect.bottom === 0) return true;
+    return rect.bottom >= -VIEWPORT_MARGIN && rect.top <= view.innerHeight + VIEWPORT_MARGIN;
+  }
+
+  function observeDeferred(group: Text[]): void {
+    const element = group[0]?.parentElement;
+    if (!element) return;
+    const existing = pendingGroups.get(element);
+    if (existing) {
+      existing.push(group);
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") {
+      void processGroupList([group]);
+      return;
+    }
+    pendingGroups.set(element, [group]);
+    if (!visibilityObserver) {
+      visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const groups = pendingGroups.get(entry.target) ?? [];
+            pendingGroups.delete(entry.target);
+            visibilityObserver?.unobserve(entry.target);
+            if (groups.length > 0) void processGroupList(groups);
+          }
+        },
+        { rootMargin: `${VIEWPORT_MARGIN}px 0px` },
+      );
+    }
+    visibilityObserver.observe(element);
+  }
 
   function makeRuby(surface: string, reading: string, word?: string): HTMLElement {
     const ruby = document.createElement("ruby");
@@ -210,24 +262,23 @@ export function createAnnotator(
     }
   }
 
-  async function processGroup(group: Text[]): Promise<void> {
-    if (!isActive()) return;
+  function hasAnnotatableText(text: string): boolean {
+    return containsKanji(text) || (options.hasWordEntry !== undefined && containsJapanese(text));
+  }
+
+  function prepareGroup(group: Text[]): PreparedGroup | null {
+    if (!isActive()) return null;
     const snapshot = group.map((node) => node.nodeValue ?? "");
-    if (group.every((node, index) => seen.get(node) === snapshot[index])) return;
-
-    for (let i = 0; i < group.length; i++) seen.set(group[i]!, snapshot[i]!);
-
+    if (group.every((node, index) => seen.get(node) === snapshot[index])) return null;
     const joined = snapshot.join("");
-    const hasKanji = containsKanji(joined);
-    if (!hasKanji && (!options.hasWordEntry || !containsJapanese(joined))) return;
+    if (!hasAnnotatableText(joined)) return null;
+    for (let i = 0; i < group.length; i++) seen.set(group[i]!, snapshot[i]!);
+    return { group, snapshot, joined };
+  }
 
+  async function applyPrepared(prepared: PreparedGroup, tokens: readonly Token[]): Promise<void> {
+    const { group, snapshot } = prepared;
     try {
-      const tokenizer = await getTokenizer();
-      if (!isActive()) {
-        forgetGroup(group, snapshot);
-        return;
-      }
-      const tokens = tokenizer.tokenize(joined);
       let hasKanaEntry: ((word: string) => boolean) | undefined;
       if (options.hasWordEntry) {
         const candidates = collectKanaCandidates(tokens);
@@ -265,6 +316,47 @@ export function createAnnotator(
     } catch (err) {
       forgetGroup(group, snapshot);
       throw err;
+    }
+  }
+
+  async function processGroupList(groups: Text[][]): Promise<void> {
+    for (let start = 0; start < groups.length; start += BATCH_SIZE) {
+      const chunk = groups.slice(start, start + BATCH_SIZE);
+      const prepared: PreparedGroup[] = [];
+      for (const group of chunk) {
+        const item = prepareGroup(group);
+        if (item) prepared.push(item);
+      }
+      if (prepared.length === 0) continue;
+      try {
+        const tokenizer = await getTokenizer();
+        if (!isActive()) {
+          for (const item of prepared) forgetGroup(item.group, item.snapshot);
+          return;
+        }
+        let tokenLists: readonly (readonly Token[])[];
+        if (tokenizer.tokenizeBatch && prepared.length > 1) {
+          tokenLists = await tokenizer.tokenizeBatch(prepared.map((item) => item.joined));
+        } else {
+          tokenLists = await Promise.all(
+            prepared.map((item) => Promise.resolve(tokenizer.tokenize(item.joined))),
+          );
+        }
+        if (!isActive()) {
+          for (const item of prepared) forgetGroup(item.group, item.snapshot);
+          return;
+        }
+        for (let index = 0; index < prepared.length; index++) {
+          try {
+            await applyPrepared(prepared[index]!, tokenLists[index] ?? []);
+          } catch (err) {
+            console.warn("[ygana]", err);
+          }
+        }
+      } catch (err) {
+        for (const item of prepared) forgetGroup(item.group, item.snapshot);
+        console.warn("[ygana]", err);
+      }
     }
   }
 
@@ -310,20 +402,28 @@ export function createAnnotator(
     for (const root of normalizeRoots(roots)) {
       for (const group of collectGroups(root)) {
         if (group.some((node) => scheduled.has(node))) continue;
+        const joined = group.map((node) => node.nodeValue ?? "").join("");
+        if (!hasAnnotatableText(joined)) continue;
         for (const node of group) scheduled.add(node);
         groups.push(group);
       }
     }
+    const ready: Text[][] = [];
+    const defer = options.deferOffscreen && groups.length > DEFER_THRESHOLD;
     for (const group of groups) {
-      try {
-        await processGroup(group);
-      } catch (err) {
-        console.warn("[ygana]", err);
+      if (defer && !nearViewport(group[0]?.parentElement ?? null)) {
+        observeDeferred(group);
+      } else {
+        ready.push(group);
       }
     }
+    if (ready.length > 0) await processGroupList(ready);
   }
 
   function removeAnnotations(root: ParentNode = document): void {
+    visibilityObserver?.disconnect();
+    visibilityObserver = null;
+    pendingGroups.clear();
     const parents = new Set<Node>();
     for (const ruby of root.querySelectorAll("ruby.ygana-ruby")) {
       let surface = "";

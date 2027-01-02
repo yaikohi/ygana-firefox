@@ -11,6 +11,7 @@ const loadKanjiDictionary = vi.fn();
 const loadWordDictionary = vi.fn();
 
 vi.mock("../../src/core/tokenizer", () => ({
+  installFetchXmlHttpRequest: () => {},
   loadTokenizer: (...args: unknown[]) => loadTokenizer(...args),
 }));
 
@@ -19,6 +20,8 @@ vi.mock("../../src/dom/dictionary-loader", () => ({
   loadWordDictionary: (...args: unknown[]) => loadWordDictionary(...args),
 }));
 
+import background from "../../src/entrypoints/background";
+import { installBackgroundListeners } from "./background-test-helper";
 import content from "../../src/entrypoints/content";
 
 const startContent = () => (content as unknown as { main: () => void }).main();
@@ -77,7 +80,7 @@ function fakeTokenizer(): JapaneseTokenizer {
 }
 
 async function settle(): Promise<void> {
-  for (let i = 0; i < 16; i++) await Promise.resolve();
+  for (let i = 0; i < 120; i++) await Promise.resolve();
 }
 
 function tooltipElement(): HTMLElement | null {
@@ -98,6 +101,8 @@ describe("content dictionary tooltip", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     fakeBrowser.reset();
+    installBackgroundListeners();
+    background.main();
     loadTokenizer.mockReset();
     loadTokenizer.mockResolvedValue(fakeTokenizer());
     loadKanjiDictionary.mockReset();

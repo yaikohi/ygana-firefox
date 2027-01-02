@@ -57,7 +57,7 @@ Read this file, then the relevant spec in `specs/` and phase in `PLAN.md`.
 
 ## Definition of Done
 
-- `task check` passes; the single expected `web-ext lint` `DANGEROUS_EVAL` warning is allowed. `task check` also builds and verifies the Chrome package without a browser.
+- `task check` passes with zero `web-ext lint` errors or warnings. `task check` also builds and verifies the Chrome package without a browser.
 - `task e2e` passes for browser-dependent changes (DOM/rendering, options, manifest, storage, dictionary); visual styling and layout still need a manual Firefox check. Chrome compatibility requires a manual Chrome 120+ check (desktop Chromium 120+ is accepted as equivalent when Google Chrome is unavailable, per `docs/decisions/004-chromium-equivalence-for-manual-chrome-checks.md`) recorded in the spec.
 - Behaviour has tests where practical; DOM/rendering changes are checked in real Firefox, and Chrome-affecting changes are checked manually in Chrome 120+ (or equivalent desktop Chromium 120+).
 - Invariants below are respected; no unnecessary dependencies; smallest coherent change.
@@ -76,7 +76,7 @@ Create a page only when there is content, and keep each page in one quadrant.
 
 ## Verification
 
-Run `task check`. It runs TypeScript typechecking, Oxlint, Oxfmt format checking, Vitest, the Firefox build, `web-ext lint`, Chrome package build/verification, and fallow dead-code checks. `web-ext lint` is Firefox-only and reports one expected `DANGEROUS_EVAL` warning from the bundled kuromoji dependency; do not "fix" it by editing dependency code. `task check` stays browser-free.
+Run `task check`. It runs TypeScript typechecking, Oxlint, Oxfmt format checking, Vitest, the Firefox build, `web-ext lint`, Chrome package build/verification, and fallow dead-code checks. Kuromoji's `Function("return this")()` fallback is replaced at build time by the WXT build plugin rather than editing dependency code, and artifact verification rejects `Function` constructor and `eval` usage; `web-ext lint` reports zero errors or warnings. `task check` stays browser-free.
 
 Formatting is enforced by Oxfmt: run `task format` after edits, and `task format:check` fails on drift. Keep formatter changes separate from logic changes. Fallow is enforced by `task dead-code`; when it reports unused files, exports, types, or dependencies, remove them. Add a narrow documented entry to `.fallowrc.json` only for real entry points or public boundaries (currently the WXT build modules, manual CLI scripts, and Marionette helper methods used through scripts); do not add blanket repository or directory ignores.
 
