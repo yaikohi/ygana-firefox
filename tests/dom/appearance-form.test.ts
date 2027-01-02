@@ -10,7 +10,11 @@ import {
 } from "../../src/core/appearance";
 import { createAppearanceStore, type AppearanceStore } from "../../src/dom/appearance-store";
 import { initAppearanceForm, readAppearanceForm } from "../../src/dom/appearance-form";
-import { READING_SIZE_VAR, READING_WEIGHT_VAR } from "../../src/dom/reading-style";
+import {
+  READING_CLEARANCE_VAR,
+  READING_SIZE_VAR,
+  READING_WEIGHT_VAR,
+} from "../../src/dom/reading-style";
 
 const optionsHtml = readFileSync(
   resolve(process.cwd(), "src/entrypoints/options/index.html"),
@@ -50,9 +54,7 @@ describe("options appearance form", () => {
       expect(radio?.closest("label")?.textContent?.trim()).not.toBe("");
     }
     expect(
-      [...doc.querySelectorAll("legend")].some((legend) =>
-        legend.textContent?.includes("Reading script"),
-      ),
+      [...doc.querySelectorAll("legend")].some((legend) => legend.textContent?.trim() === "Script"),
     ).toBe(true);
 
     for (const value of ["compact", "comfortable", "large"]) {
@@ -63,6 +65,13 @@ describe("options appearance form", () => {
       expect(radio?.closest("label")?.textContent?.trim()).not.toBe("");
     }
     expect(doc.querySelector("fieldset .segmented-3")).not.toBeNull();
+    for (const value of ["tight", "balanced", "airy"]) {
+      const radio = doc.querySelector<HTMLInputElement>(
+        `input[name="readingGap"][value="${value}"]`,
+      );
+      expect(radio).not.toBeNull();
+      expect(radio?.closest("label")?.textContent?.trim()).not.toBe("");
+    }
 
     for (const value of ["near-word", "bottom-left", "bottom-right"]) {
       const radio = doc.querySelector<HTMLInputElement>(
@@ -72,8 +81,8 @@ describe("options appearance form", () => {
       expect(radio?.closest("label")?.textContent?.trim()).not.toBe("");
     }
     expect(
-      [...doc.querySelectorAll("legend")].some((legend) =>
-        legend.textContent?.includes("Tooltip position"),
+      [...doc.querySelectorAll("legend")].some(
+        (legend) => legend.textContent?.trim() === "Position",
       ),
     ).toBe(true);
 
@@ -88,19 +97,17 @@ describe("options appearance form", () => {
     expect(showIndividualKanji?.type).toBe("checkbox");
     expect(showIndividualKanji?.closest("label")?.textContent?.trim()).not.toBe("");
     expect(
-      [...doc.querySelectorAll("legend")].some((legend) =>
-        legend.textContent?.includes("Reading visibility"),
+      [...doc.querySelectorAll("legend")].some(
+        (legend) => legend.textContent?.trim() === "Visibility",
       ),
     ).toBe(true);
     expect(
-      [...doc.querySelectorAll("legend")].some((legend) =>
-        legend.textContent?.includes("Dictionary tooltip"),
+      [...doc.querySelectorAll("legend")].some(
+        (legend) => legend.textContent?.trim() === "Tooltip",
       ),
     ).toBe(true);
     expect(
-      [...doc.querySelectorAll("legend")].some((legend) =>
-        legend.textContent?.includes("Reading style"),
-      ),
+      [...doc.querySelectorAll("legend")].some((legend) => legend.textContent?.trim() === "Style"),
     ).toBe(true);
   });
 
@@ -120,6 +127,12 @@ describe("options appearance form", () => {
     ).toBe(true);
     expect(doc.getElementById("preview")?.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.62em");
     expect(doc.getElementById("preview")?.style.getPropertyValue(READING_WEIGHT_VAR)).toBe("600");
+    expect(doc.getElementById("preview")?.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe(
+      "0.6em",
+    );
+    expect(
+      doc.querySelector<HTMLInputElement>('input[name="readingGap"][value="balanced"]')?.checked,
+    ).toBe(true);
     expect(doc.querySelector<HTMLInputElement>("#light-color")?.value).toBe("#0052a3");
     expect(doc.querySelector<HTMLInputElement>("#dark-color")?.value).toBe("#9ccaff");
     expect(doc.querySelector<HTMLInputElement>("#hover-only")?.checked).toBe(true);
@@ -156,6 +169,11 @@ describe("options appearance form", () => {
     large.checked = true;
     large.dispatchEvent(new Event("change", { bubbles: true }));
     await settle();
+    const airy = doc.querySelector<HTMLInputElement>('input[name="readingGap"][value="airy"]');
+    if (!airy) throw new Error("missing airy furigana gap radio");
+    airy.checked = true;
+    airy.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
     const hoverOnly = doc.querySelector<HTMLInputElement>("#hover-only");
     if (!hoverOnly) throw new Error("missing hover-only checkbox");
     hoverOnly.checked = false;
@@ -180,6 +198,7 @@ describe("options appearance form", () => {
       darkColor: "#aabbcc",
       readingScript: "katakana",
       readingStyle: "large",
+      readingGap: "airy",
       hoverOnly: false,
       showIndividualKanji: false,
       tooltipPlacement: "bottom-left",
@@ -198,6 +217,7 @@ describe("options appearance form", () => {
         darkColor: "#abcdef",
         readingScript: "katakana",
         readingStyle: "large",
+        readingGap: "balanced",
         hoverOnly: true,
         showIndividualKanji: false,
         tooltipPlacement: "bottom-right",
@@ -237,6 +257,7 @@ describe("options appearance form", () => {
         darkColor: 7,
         readingScript: "romaji",
         readingStyle: "giant",
+        readingGap: "balanced",
         hoverOnly: "yes",
         showIndividualKanji: "no",
       },
@@ -339,15 +360,18 @@ describe("options appearance form", () => {
     const doc = parseOptionsPage();
     expect(doc.querySelector("#appearance-heading")?.textContent).toBe("Appearance on web pages");
     const legends = [...doc.querySelectorAll("legend")].map((legend) => legend.textContent?.trim());
-    expect(legends).toContain("Furigana colors");
-    expect(legends).toContain("Reading style");
-    expect(legends.indexOf("Furigana colors")).toBe(legends.indexOf("Theme") + 1);
+    expect(legends).toContain("Colors");
+    expect(legends).toContain("Style");
+    expect(legends).toContain("Furigana gap");
+    expect(legends.indexOf("Colors")).toBe(legends.indexOf("Theme") + 1);
+    expect(legends.indexOf("Style")).toBe(legends.indexOf("Colors") + 1);
+    expect(legends.indexOf("Furigana gap")).toBe(legends.indexOf("Style") + 1);
     expect(
       doc.querySelector("#light-color")?.closest("fieldset")?.querySelector("legend")?.textContent,
-    ).toBe("Furigana colors");
+    ).toBe("Colors");
     expect(
       doc.querySelector("#dark-color")?.closest("fieldset")?.querySelector("legend")?.textContent,
-    ).toBe("Furigana colors");
+    ).toBe("Colors");
     expect(doc.querySelector("#hover-only")?.closest("label")?.textContent).toContain(
       "Show readings only on hover or focus",
     );
@@ -420,6 +444,7 @@ describe("options appearance form", () => {
       ...DEFAULT_APPEARANCE,
       lightColor: "#123456",
       readingStyle: "compact",
+      readingGap: "balanced",
       version: APPEARANCE_VERSION,
     });
 

@@ -59,6 +59,7 @@ Product:
 - [x] Prioritize popup controls with a persistent site row above Reading and Vocabulary tabs, Options-owned full appearance settings, Vocabulary naming/quick-surface order, and confirmed clear history in the Ygana Vocabulary manager ([spec](specs/023-popup-menu-priority.md))
 - [x] Add temporary reveal-all mode (hold a shortcut or click a badge) that leaves the saved preference unchanged ([spec](specs/024-temporary-reveal-all.md))
 - [x] Support per-site appearance profiles (reading colors, reading script, hover-only) overriding a global default ([spec](specs/025-per-site-appearance-profiles.md))
+- [x] Feedback fixes: configurable furigana gap with a larger default, concise options labels, and tighter status/section spacing ([spec](specs/028-feedback-fixes.md))
 
 Pi practice:
 - [ ] Use a prompt template (`~/.pi/agent/prompts/`) for repeated requests, e.g. `/review-check` that runs lint and diffs against `AGENTS.md` invariants

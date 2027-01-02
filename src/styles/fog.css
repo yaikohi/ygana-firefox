@@ -186,15 +186,19 @@ select {
 }
 
 .status-region {
-  margin-bottom: 12px;
+  margin-bottom: 0;
 }
 
 .status {
-  min-height: 20px;
+  min-height: 0;
   margin: 0;
   font-size: 12.5px;
   color: var(--fog-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.status:not(:empty) {
+  margin-bottom: 12px;
 }
 
 .status[data-state="success"] {
@@ -215,7 +219,7 @@ select {
   color: var(--fog-danger);
   border-radius: 10px;
   padding: 10px 12px;
-  margin: 0;
+  margin: 0 0 12px;
   font-size: 12.5px;
 }
 
@@ -236,7 +240,7 @@ select {
   border: 1px solid var(--fog-line);
   border-radius: 16px;
   padding: 14px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .preview-head {
@@ -271,7 +275,7 @@ select {
   font-weight: var(--ygana-reading-weight, 600);
   padding: 0 var(--ygana-reading-padding-inline, 0.22em);
   border-radius: var(--ygana-reading-radius, 3px);
-  margin: 0 0 var(--ygana-reading-clearance, 0.32em);
+  margin: 0 0 var(--ygana-reading-clearance, 0.6em);
 }
 
 .tooltip-sample {
@@ -304,7 +308,7 @@ select {
 }
 
 .settings-section {
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .settings-section > .hint {
@@ -315,8 +319,8 @@ select {
   border: 1px solid var(--fog-line);
   border-radius: 14px;
   background: var(--fog-card);
-  padding: 12px 16px 14px;
-  margin: 0 0 10px;
+  padding: 12px 16px 16px;
+  margin: 0 0 12px;
   min-width: 0;
 }
 
@@ -331,6 +335,13 @@ select {
   margin-bottom: 12px;
 }
 
+.field-card:has(input:disabled) legend,
+.field-card:has(input:disabled) .check-title,
+.field-card:has(input:disabled) .check-copy .hint,
+.field-card:has(input:disabled) .color-row label {
+  opacity: 0.55;
+}
+
 .segmented {
   position: relative;
   isolation: isolate;
@@ -341,7 +352,7 @@ select {
   border: 1px solid var(--fog-line);
   border-radius: 10px;
   background: var(--fog-segment-bg);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .segmented::after {
