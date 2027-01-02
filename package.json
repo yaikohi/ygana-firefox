@@ -1,6 +1,6 @@
 {
   "name": "ygana",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Firefox extension that adds furigana above Japanese kanji on web pages.",
   "private": true,
   "type": "module",

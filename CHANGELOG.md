@@ -1,11 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2027-01-02
+
+### Features
+
+- Add kana-only word tooltips for dictionary-matched kana content words, excluding auxiliaries and grammaticalized kana verbs; kana words reuse the existing tooltip, saving, and export flow without adding furigana.
+- Add configurable tooltip placement: Near word (default), Bottom left, or Bottom right, with live updates and viewport clamping.
+- Add a furigana gap setting (Tight, Balanced, Airy) with a larger Balanced default, and refine the options layout with clearer section hierarchy, spacing, shortened color labels, and aligned preview readings.
 
 ### Changed
 
 - Move kuromoji tokenization and JMdict/KANJIDIC2 dictionary loading into the background script; content scripts request results through batched runtime messages, and large pages defer offscreen groups until they approach the viewport.
+- Cap local vocabulary history at 2,000 entries and skip recording lookups from private windows while keeping manual saving available.
+- Stop exposing dictionary payloads as web-accessible resources; they are now loaded only by the background script.
 - Replace kuromoji's `Function("return this")()` global-root fallback at build time so packaged scripts have no `Function` constructor or `eval` usage and `web-ext lint` reports zero warnings.
+
+### Fixed
+
+- Keep annotation updates flowing on continuously changing pages, restore paragraphs that start with kana after toggling a site off and on, and cache repeated kana dictionary lookups.
+- Record the context sentence for the hovered occurrence of a word rather than the first matching word in the paragraph.
+- Escape Anki note fields as HTML and keep tags plain text, replacing spaces inside list names with underscores (`JLPT N3` becomes `JLPT_N3`; `Q&A` stays `Q&A`).
+- Keep pinned tooltips inside the visible layout viewport when scrollbars are present, and cache flex/grid detection per annotation batch.
 
 ## 0.1.0 - 2026-12-31
 
