@@ -26,8 +26,11 @@ export function createPageObserver(
   let flushing = false;
 
   function schedule(): void {
-    clearTimeout(timer);
-    timer = setTimeout(() => void flush(), 250);
+    if (timer !== undefined) return;
+    timer = setTimeout(() => {
+      timer = undefined;
+      void flush();
+    }, 250);
   }
 
   async function flush(): Promise<void> {
@@ -78,6 +81,7 @@ export function createPageObserver(
       observer?.disconnect();
       observer = null;
       clearTimeout(timer);
+      timer = undefined;
       pending.clear();
     },
   };

@@ -97,6 +97,24 @@ describe("page observer", () => {
     observer.stop();
   });
 
+  it("keeps processing while the page changes continuously", async () => {
+    const processRoots = vi.fn(async (_roots: Node[]) => {});
+    const observer = createPageObserver(processRoots);
+    observer.start();
+    const target = document.createElement("p");
+    target.textContent = "0";
+    document.body.append(target);
+
+    for (let i = 1; i <= 30; i++) {
+      await vi.advanceTimersByTimeAsync(100);
+      target.textContent = String(i);
+    }
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(processRoots.mock.calls.length).toBeGreaterThanOrEqual(8);
+    observer.stop();
+  });
+
   it("ignores mutations made only by Ygana-owned nodes", async () => {
     document.body.innerHTML = "<p>漢字のテスト</p>";
     const annotator = createAnnotator(async () => fakeTokenizer());

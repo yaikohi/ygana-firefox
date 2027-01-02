@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_VOCABULARY,
+  MAX_HISTORY_ENTRIES,
   addWordToList,
   clearHistory,
   createCustomList,
@@ -113,6 +114,20 @@ describe("vocabulary history", () => {
       at(2026, 2, 7),
     );
     expect(recorded.history.map((entry) => entry.word)).toEqual(["今日", "情報"]);
+  });
+
+  it("caps stored history at the newest maximum number of entries", () => {
+    let state = DEFAULT_VOCABULARY;
+    for (let i = 0; i <= MAX_HISTORY_ENTRIES; i++) {
+      state = recordLookup(
+        state,
+        { ...lookup, word: `語${i}`, reading: `よみ${i}` },
+        at(2026, 2, 5) + i,
+      );
+    }
+    expect(state.history).toHaveLength(MAX_HISTORY_ENTRIES);
+    expect(state.history[0]?.word).toBe(`語${MAX_HISTORY_ENTRIES}`);
+    expect(state.history.at(-1)?.word).toBe("語1");
   });
 
   it("clears history while keeping saved words and lists untouched", () => {
@@ -411,8 +426,8 @@ describe("Anki TSV export", () => {
     expect(columns[1]).toBe("じょうほう");
     expect(columns[2]).toBe("information; news");
     expect(columns[3]).toBe("<b>情報</b>は 大切 です。&lt;script&gt;");
-    expect(columns[4]).toBe("Example Page — https://example.com/a?x=1&y=2");
-    expect(columns[5]).toBe("Day 1 JLPT, Core, 2026-02-05");
+    expect(columns[4]).toBe("Example Page — https://example.com/a?x=1&amp;y=2");
+    expect(columns[5]).toBe("Day_1_JLPT Core 2026-02-05");
     expect(rows[1]).toBe(
       "今日\tきょう\ttoday; these days\t<b>今日</b>は良い日です。\thttps://example.com/today\t2026-02-06",
     );
@@ -437,6 +452,30 @@ describe("Anki TSV export", () => {
     expect(exportTsv(DEFAULT_VOCABULARY, "all")).toBe("");
   });
 
+  it("escapes every field and joins Anki tags with spaces", () => {
+    let state = createCustomList(DEFAULT_VOCABULARY, "JLPT <N3>", "custom:jlpt");
+    state = createCustomList(state, "Tag Name", "custom:tags");
+    state = saveVocabularyWord(
+      state,
+      input({
+        word: "A<B>",
+        reading: "r&d",
+        meanings: ["<script>alert(1)</script>", "x & y"],
+        sentence: "A<B> です。",
+        sourceTitle: "<img src=x onerror=1>",
+        sourceUrl: "https://example.com/?a=1&b=2",
+      }),
+      { listIds: ["custom:jlpt", "custom:tags"] },
+    ).state;
+    const columns = exportTsv(state, "all").split("\t");
+    expect(columns[0]).toBe("A&lt;B&gt;");
+    expect(columns[1]).toBe("r&amp;d");
+    expect(columns[2]).toBe("&lt;script&gt;alert(1)&lt;/script&gt;; x &amp; y");
+    expect(columns[3]).toBe("<b>A&lt;B&gt;</b> です。");
+    expect(columns[4]).toBe("&lt;img src=x onerror=1&gt; — https://example.com/?a=1&amp;b=2");
+    expect(columns[5]).toBe("JLPT_&lt;N3&gt; Tag_Name 2026-02-05");
+  });
+
   it("deduplicates adjacent list tags and keeps the target target-only bold", () => {
     const state = saveVocabularyWord(
       recordLookup(DEFAULT_VOCABULARY, lookup, at(2026, 2, 5)),
@@ -444,6 +483,13 @@ describe("Anki TSV export", () => {
     ).state;
     expect(emphasizeSentence("今日は今日。", "今日")).toBe("<b>今日</b>は<b>今日</b>。");
     expect(formatTags(state, "情報", "じょうほう")).toBe("2026-02-05");
+    const spaced = addWordToList(
+      createCustomList(state, "JLPT N3", "custom:spaced"),
+      "custom:spaced",
+      "情報",
+      "じょうほう",
+    );
+    expect(formatTags(spaced, "情報", "じょうほう")).toBe("2026-02-05 JLPT_N3");
     expect(emphasizeSentence("A & B", "A & B")).toBe("<b>A &amp; B</b>");
     expect(emphasizeSentence("No match", "")).toBe("No match");
   });

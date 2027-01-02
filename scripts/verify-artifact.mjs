@@ -107,6 +107,14 @@ for (const required of [
   if (!extensionEntries.has(required)) fail(`Extension zip is missing ${required}`);
 }
 
+for (const entry of extensionEntries) {
+  if (!entry.endsWith(".js")) continue;
+  const source = unzipEntry(extensionZip, entry);
+  if (/\bFunction\s*\(/.test(source) || /\beval\s*\(/.test(source)) {
+    fail(`Bundled script ${entry} contains a Function constructor or eval call`);
+  }
+}
+
 const dictionaryPayload = unzipBuffer(extensionZip, "data/kanjidic2.json.gz");
 const dictionaryBudget = 2 * 1024 * 1024;
 if (dictionaryPayload.length === 0) fail("Bundled kanji dictionary payload is empty");

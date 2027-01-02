@@ -9,9 +9,90 @@ import {
   type SiteStateMessage,
 } from "../core/site-state";
 import { createSiteStore } from "../dom/site-store";
+import { loadKanjiDictionary, loadWordDictionary } from "../dom/dictionary-loader";
+import {
+  lookupDictionaries,
+  isDictionaryLookupRequest,
+  type DictionaryLookupResponse,
+} from "../core/dictionary-lookup";
+import type { KanjiDictionary, WordDictionary } from "../core/dictionary";
+import { isTokenizeRequest, type TokenizeResponse } from "../core/tokenizer-protocol";
+import {
+  installFetchXmlHttpRequest,
+  loadTokenizer,
+  type JapaneseTokenizer,
+} from "../core/tokenizer";
 
 export default defineBackground(() => {
+  installFetchXmlHttpRequest();
   const store = createSiteStore(browser.storage.local);
+
+  let tokenizerPromise: Promise<JapaneseTokenizer> | null = null;
+  function getTokenizer(): Promise<JapaneseTokenizer> {
+    if (!tokenizerPromise) {
+      const dictFile = browser.runtime.getURL("/dict/base.dat.gz");
+      const dictRoot = dictFile.slice(0, dictFile.lastIndexOf("/") + 1);
+      tokenizerPromise = loadTokenizer(dictRoot).catch((err: unknown) => {
+        tokenizerPromise = null;
+        throw err;
+      });
+    }
+    return tokenizerPromise;
+  }
+
+  async function tokenize(texts: string[]): Promise<TokenizeResponse> {
+    try {
+      const tokenizer = await getTokenizer();
+      const results = tokenizer.tokenizeBatch
+        ? await tokenizer.tokenizeBatch(texts)
+        : await Promise.all(texts.map((text) => Promise.resolve(tokenizer.tokenize(text))));
+      return { ok: true, results: results.map((tokens) => [...tokens]) };
+    } catch (err) {
+      console.warn("[ygana]", err);
+      return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  let wordDictionaryPromise: Promise<WordDictionary> | null = null;
+  function getWordDictionary(): Promise<WordDictionary> {
+    if (!wordDictionaryPromise) {
+      wordDictionaryPromise = loadWordDictionary(
+        browser.runtime.getURL("/data/jmdict.json.gz"),
+      ).catch((err: unknown) => {
+        wordDictionaryPromise = null;
+        throw err;
+      });
+    }
+    return wordDictionaryPromise;
+  }
+
+  let kanjiDictionaryPromise: Promise<KanjiDictionary> | null = null;
+  function getKanjiDictionary(): Promise<KanjiDictionary> {
+    if (!kanjiDictionaryPromise) {
+      kanjiDictionaryPromise = loadKanjiDictionary(
+        browser.runtime.getURL("/data/kanjidic2.json.gz"),
+      ).catch((err: unknown) => {
+        kanjiDictionaryPromise = null;
+        throw err;
+      });
+    }
+    return kanjiDictionaryPromise;
+  }
+
+  async function lookupDictionary(
+    message: Parameters<typeof lookupDictionaries>[0],
+  ): Promise<DictionaryLookupResponse> {
+    const [wordResult, kanjiResult] = await Promise.allSettled([
+      getWordDictionary(),
+      message.wantsKanji ? getKanjiDictionary() : Promise.resolve(null),
+    ]);
+    if (wordResult.status === "rejected") console.warn("[ygana]", wordResult.reason);
+    if (kanjiResult.status === "rejected") console.warn("[ygana]", kanjiResult.reason);
+    const wordDictionary = wordResult.status === "fulfilled" ? wordResult.value : null;
+    const kanjiDictionary = kanjiResult.status === "fulfilled" ? kanjiResult.value : null;
+    if (wordDictionary === null && kanjiDictionary === null) return { ok: false };
+    return { ok: true, ...lookupDictionaries(message, wordDictionary, kanjiDictionary) };
+  }
 
   async function updateAction(tabId: number, hostname: string, enabled: boolean): Promise<void> {
     await browser.action.setBadgeText({ tabId, text: badgeTextFor(enabled) });
@@ -124,6 +205,14 @@ export default defineBackground(() => {
   );
 
   browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (isTokenizeRequest(message)) {
+      void tokenize(message.texts).then((response) => sendResponse(response));
+      return true;
+    }
+    if (isDictionaryLookupRequest(message)) {
+      void lookupDictionary(message).then((response) => sendResponse(response));
+      return true;
+    }
     if (!isSiteSetMessage(message)) return undefined;
     void enqueueToggle(() => setSiteEnabled(message.hostname, message.enabled)).then(
       () => sendResponse({ enabled: message.enabled }),

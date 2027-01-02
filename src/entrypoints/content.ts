@@ -2,8 +2,18 @@ import { browser } from "wxt/browser";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import "../styles/content.css";
 import { containsJapanese } from "../core/kanji";
-import { lookupWordEntry } from "../core/dictionary";
-import { loadTokenizer } from "../core/tokenizer";
+import {
+  DICTIONARY_LOOKUP_MESSAGE,
+  isDictionaryLookupResponse,
+  type DictionaryLookupQuery,
+  type DictionaryLookupResult,
+} from "../core/dictionary-lookup";
+import {
+  TOKENIZE_MESSAGE,
+  isTokenizeResponse,
+  type TokenizeRequest,
+} from "../core/tokenizer-protocol";
+import type { JapaneseTokenizer } from "../core/tokenizer";
 import { isSiteStateMessage } from "../core/site-state";
 import { APPEARANCE_KEY, DEFAULT_APPEARANCE, parseAppearance } from "../core/appearance";
 import {
@@ -23,7 +33,6 @@ import { applyReadingStyle } from "../dom/reading-style";
 import { applyHoverOnly } from "../dom/hover-only";
 import { applyRevealAll, isEditableTarget } from "../dom/reveal-all";
 import { createDictionaryTooltip } from "../dom/dictionary-tooltip";
-import { loadKanjiDictionary, loadWordDictionary } from "../dom/dictionary-loader";
 import { createVocabularyStore } from "../dom/vocabulary-store";
 import { extractContextSentence } from "../dom/context-sentence";
 
@@ -70,80 +79,80 @@ export default defineContentScript({
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) clearRevealAll();
     });
-    let tokenizerPromise: ReturnType<typeof loadTokenizer> | null = null;
     let tokenizerFailed = false;
+    async function tokenizeRemote(texts: string[]) {
+      try {
+        const request: TokenizeRequest = { type: TOKENIZE_MESSAGE, texts };
+        const response: unknown = await browser.runtime.sendMessage(request);
+        if (!isTokenizeResponse(response)) throw new Error("Tokenizer request failed");
+        if (!response.ok) throw new Error(response.error ?? "Tokenizer request failed");
+        return response.results;
+      } catch (err) {
+        tokenizerFailed = true;
+        throw err;
+      }
+    }
 
-    const getTokenizer = () => {
-      if (!tokenizerPromise) {
-        const dictFile = browser.runtime.getURL("/dict/base.dat.gz");
-        const load = loadTokenizer(dictFile.slice(0, dictFile.lastIndexOf("/") + 1));
-        tokenizerPromise = load.then(
-          (tokenizer) => {
-            if (tokenizerFailed) {
-              tokenizerFailed = false;
-              const root = document.body ?? document.documentElement;
-              if (root) {
-                void annotator.processRoots([root]).catch((err) => console.warn("[ygana]", err));
-              }
-            }
-            return tokenizer;
-          },
-          (err: unknown) => {
-            tokenizerFailed = true;
-            throw err;
-          },
-        );
-      }
-      return tokenizerPromise;
+    const remoteTokenizer: JapaneseTokenizer = {
+      tokenize: async (text) => (await tokenizeRemote([text]))[0] ?? [],
+      tokenizeBatch: (texts) => tokenizeRemote([...texts]),
     };
+    const getTokenizer = () => Promise.resolve(remoteTokenizer);
 
-    let dictionaryPromise: ReturnType<typeof loadKanjiDictionary> | null = null;
-    const getDictionary = () => {
-      if (!dictionaryPromise) {
-        const load = loadKanjiDictionary(browser.runtime.getURL("/data/kanjidic2.json.gz"));
-        dictionaryPromise = load.catch((err: unknown) => {
-          dictionaryPromise = null;
-          throw err;
-        });
+    async function lookupDictionaryRemote(
+      query: DictionaryLookupQuery,
+    ): Promise<DictionaryLookupResult> {
+      const response: unknown = await browser.runtime.sendMessage({
+        type: DICTIONARY_LOOKUP_MESSAGE,
+        ...query,
+      });
+      if (!isDictionaryLookupResponse(response) || !response.ok) {
+        throw new Error("Dictionary lookup failed");
       }
-      return dictionaryPromise;
-    };
-    let wordDictionaryPromise: ReturnType<typeof loadWordDictionary> | null = null;
-    const getWordDictionary = () => {
-      if (!wordDictionaryPromise) {
-        const load = loadWordDictionary(browser.runtime.getURL("/data/jmdict.json.gz"));
-        wordDictionaryPromise = load.catch((err: unknown) => {
-          wordDictionaryPromise = null;
-          throw err;
-        });
-      }
-      return wordDictionaryPromise;
-    };
+      return { wordEntry: response.wordEntry, kanjiEntries: response.kanjiEntries };
+    }
+
+    const wordEntryCache = new Map<string, Promise<boolean>>();
     const annotator = createAnnotator(getTokenizer, {
       isActive: () => enabled,
       getReadingScript: () => appearance.readingScript,
-      hasWordEntry: async (word) => {
-        try {
-          return lookupWordEntry(word, await getWordDictionary()) !== null;
-        } catch (err) {
-          console.warn("[ygana]", err);
-          return false;
-        }
+      deferOffscreen: true,
+      hasWordEntry: (word) => {
+        const cached = wordEntryCache.get(word);
+        if (cached) return cached;
+        const lookup = (async () => {
+          try {
+            const result = await lookupDictionaryRemote({
+              word,
+              baseText: word,
+              script: appearance.readingScript,
+              wantsKanji: false,
+            });
+            return result.wordEntry !== null;
+          } catch (err) {
+            wordEntryCache.delete(word);
+            console.warn("[ygana]", err);
+            return false;
+          }
+        })();
+        wordEntryCache.set(word, lookup);
+        return lookup;
       },
     });
     const tooltip = createDictionaryTooltip({
-      getDictionary,
-      getWordDictionary,
+      lookupDictionary: lookupDictionaryRemote,
       getShowIndividualKanji: () => appearance.showIndividualKanji,
       getTooltipPlacement: () => appearance.tooltipPlacement,
       getReadingScript: () => appearance.readingScript,
       getContextSentence: (ruby) => extractContextSentence(ruby, document),
       getSource: () => ({ title: document.title, url: location.href }),
-      onLookup: (lookup, hoveredAt) => {
-        void vocabularyStore.recordLookup(lookup, hoveredAt).catch((err: unknown) => {
-          console.warn("[ygana]", err);
-        });
-      },
+      onLookup: browser.extension.inIncognitoContext
+        ? undefined
+        : (lookup, hoveredAt) => {
+            void vocabularyStore.recordLookup(lookup, hoveredAt).catch((err: unknown) => {
+              console.warn("[ygana]", err);
+            });
+          },
       isSaved: (word, reading) => vocabularyStore.isSaved(word, reading),
       saveLookup: (lookup, hoveredAt, decision) =>
         vocabularyStore.saveWord(
@@ -177,7 +186,11 @@ export default defineContentScript({
     });
 
     const processRoots = (roots: Iterable<Node>) => {
-      if (tokenizerFailed) tokenizerPromise = null;
+      if (tokenizerFailed) {
+        tokenizerFailed = false;
+        const root = document.body ?? document.documentElement;
+        if (root) return annotator.processRoots([root]);
+      }
       return annotator.processRoots(roots);
     };
 

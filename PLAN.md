@@ -47,6 +47,7 @@ Verify: `task check` + manual checklist; commit `fix:`/`style:` per change.
 Product:
 - [x] Toolbar action to toggle furigana on the current site ([spec](specs/001-site-toggle.md))
 - [x] Audit fixes: exclusion safety, toggle consistency, tests, docs ([spec](specs/002-audit-fixes.md))
+- [x] Long-term use audit fixes: live-page observer cadence, kana-start toggle restoration, bounded history and private-window lookups, removal of web-accessible dictionary fingerprinting, Anki tag/escaping/context fixes, kana lookup cache, single tooltip lookup path, and flex-detection cache ([spec](specs/032-audit-fixes.md))
 - [x] Persist per-site state in `browser.storage` ([spec](specs/001-site-toggle.md))
 - [x] Reading display option: hiragana vs katakana ([spec](specs/004-reading-display.md))
 - [x] Furigana color option per light/dark theme (explicit Light/Dark selection) ([spec](specs/003-furigana-theme-colors.md))
@@ -71,9 +72,9 @@ Verify: `task check`; toggle off/on on two sites; restart Firefox and confirm st
 ## Phase 3 — Performance pass
 
 Product:
-- [ ] Move tokenizer + dictionary load into a background page/worker; content script sends text, receives tokens
-- [ ] Only scan visible/needed nodes; batch processing on long pages
-- [ ] Measure before/after on a long Japanese Wikipedia article or GitHub issue thread
+- [x] Move tokenizer + dictionary load into a background page/worker; content script sends text, receives tokens ([spec](specs/030-background-performance.md))
+- [x] Only scan visible/needed nodes; batch processing on long pages ([spec](specs/030-background-performance.md))
+- [x] Measure before/after on a long Japanese Wikipedia article or GitHub issue thread ([spec](specs/030-background-performance.md))
 
 Pi practice:
 - [ ] Define the measurement with pi before changing code ("what proves it's faster?")
@@ -84,16 +85,16 @@ Verify: numbers before/after recorded in the commit body; `task check`; manual c
 ## Phase 4 — Capture conventions as a pi skill
 
 Product/docs:
-- [ ] Write `~/.pi/agent/skills/ygana-ext/SKILL.md` describing the architecture, DOM invariants, tokenizer usage, and verification steps
-- [ ] Trim duplicated detail out of `AGENTS.md` and point at the skill
+- [x] Write `~/.pi/agent/skills/ygana-ext/SKILL.md` describing the architecture, DOM invariants, tokenizer usage, and verification steps ([spec](specs/031-ygana-ext-skill.md))
+- [x] Trim duplicated detail out of `AGENTS.md` and point at the skill ([spec](specs/031-ygana-ext-skill.md))
 
 Pi practice:
-- [ ] Learn skill structure: frontmatter with a routing-focused `description` ("Use when changing Ygana's DOM annotation/...")
-- [ ] Test it cold: new session, ask a small change, confirm pi loads the skill and follows it
-- [ ] Use `/skill:ygana-ext ...` to force-load when the model misses it
+- [x] Learn skill structure: frontmatter with a routing-focused `description` ("Use when changing Ygana's DOM annotation/...")
+- [x] Test it cold: new session, ask a small change, confirm pi loads the skill and follows it ([spec](specs/031-ygana-ext-skill.md))
+- [x] Use `/skill:ygana-ext ...` to force-load when the model misses it
 - [ ] `/reload` after editing the skill in-session
 
-Verify: the cold-session test works without re-explaining conventions.
+Verify: the cold-session test works without re-explaining conventions ([spec](specs/031-ygana-ext-skill.md)).
 
 ## Phase 5 — Write a small pi extension
 
@@ -125,7 +126,7 @@ Product:
 - [ ] Create 1280×800 store-listing screenshots and a 440×280 promotional tile, and add screenshots to README
 - [ ] Improve the toolbar icon's on/off state indicator: replace the overlapping red ON badge with a clearer ON/OFF design that stays legible at 16/32px and matches the Wiped Glass icon
 - [ ] Re-audit manifest permissions for least privilege (`storage`, `tabs`, `<all_urls>` content scripts), confirm `tabs` cannot be narrowed without losing same-host broadcasts, and keep permission justifications and Chrome User Data disclosures aligned with the store checklists
-- [ ] Remove the bundled `Function("return this")()` fallback (via build-time replacement, not dependency edits) so the package has zero `Function` constructor usage and `web-ext lint` reports no `DANGEROUS_EVAL` warning
+- [x] Remove the bundled `Function("return this")()` fallback (via build-time replacement, not dependency edits) so the package has zero `Function` constructor usage and `web-ext lint` reports no `DANGEROUS_EVAL` warning ([spec](specs/030-background-performance.md))
 - [ ] Register/verify store accounts (Chrome Web Store publisher and AMO account linked to `ygana@ygana.local`), submit Firefox and Chrome listings, and record a clean-install smoke test of the submitted artifacts in Firefox and Chrome 120+ in `docs/how-to/store-submission-checklist.md`
 
 Pi practice:
@@ -159,6 +160,10 @@ Pi practice:
 - [ ] Add a Nix check (`checks.<system>`) if it stays cheap
 
 Verify: `nix build .#ygana` succeeds offline; artifact loads in Firefox; home-manager module evaluates via a minimal test config; `task check` still passes.
+
+## After 1.0.0
+
+- [ ] Multilingual word lookup: add offline language packs for Dutch and Persian with English glosses, language selection, tokenization/normalisation (including Persian RTL and ZWNJ handling), and reuse of the dictionary tooltip and vocabulary saving; create a spec when picked up
 
 ## Later / backlog
 
