@@ -16,6 +16,10 @@ The hover tooltip originally showed only per-kanji KANJIDIC2 entries. The intend
 
 Add a committed `data/jmdict.json.gz` derived from EDRDG's JMdict, with its CC BY-SA 4.0 attribution notice under `data/`, kept within the same 2 MiB compressed budget per payload. The content script loads it lazily from the extension package on the first tooltip and keeps KANJIDIC2 lazy behind the new **Show individual kanji entries** option (default on). The tooltip shows the matching word entry first, using the tokenizer's base form when available, then optional individual kanji entries. The option is stored in `browser.storage.local` under `appearance.showIndividualKanji` and refreshes a visible tooltip live.
 
+## Implementation note
+
+Dictionary loading now happens in the background script, which lazily fetches and caches both payloads and answers content-script lookup messages. The content script still performs kana-only candidate checks and caches those checks per word on the page. The payload format, size budget, license, tooltip behavior, and option key above are unchanged.
+
 ## Consequences
 
 - Users see the word they hovered or focused, including inflected forms, before individual-character details.
