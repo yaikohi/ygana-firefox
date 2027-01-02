@@ -2,7 +2,7 @@
 
 Release gate for submitting Ygana to Chrome Web Store (CWS) and Mozilla Add-ons (AMO). Audit against the candidate build before packaging and update the status checkboxes and notes with each submission.
 
-Last audited: 2026-12-31 against version `0.1.0` (no store submission made yet).
+Last audited: 2026-12-31 against version `0.1.0` (AMO unlisted version submitted, signed, and published on GitHub Releases; AMO Developer Hub metadata updated; Chrome Web Store not submitted; no listed AMO submission yet).
 
 ## 1. Code, bundling, and architecture
 
@@ -30,7 +30,7 @@ Last audited: 2026-12-31 against version `0.1.0` (no store submission made yet).
 
 - [ ] **Developer accounts ready:**
   - [ ] Chrome Web Store account registered (one-time fee, dedicated publisher email/group).
-  - [ ] Mozilla Add-ons account registered and linked to the add-on for Gecko ID `ygana@ygana.local`.
+  - [x] Mozilla Add-ons account registered and linked to the add-on for Gecko ID `ygana@ygana.local`.
 - [ ] **Visual assets meet spec (Chrome):**
   - [x] Extension icons: edge-to-edge Wiped Glass `16/32/48/128` manifest `icons`, `action.default_icon`, and Firefox light/dark `theme_icons` pairs; the `128×128` store upload icon (96×96 artwork with 16px transparent padding) is exported at `.output/penpot-design/clean/store-icon-128.png`.
   - [ ] At least one `1280×800` screenshot.
@@ -41,7 +41,7 @@ Last audited: 2026-12-31 against version `0.1.0` (no store submission made yet).
 
 - [ ] **Clean local smoke test:** run `task check`, `task e2e`, then load the final production zip unpacked in Firefox and Chrome 120+ (or desktop Chromium 120+ per [ADR 004](../decisions/004-chromium-equivalence-for-manual-chrome-checks.md)) with zero Ygana console errors, and record the browser versions and results. Prior manual results for 0.1.0 are recorded in `specs/019-chrome-mv3-support.md`; repeat for the submitted build.
 - [x] **Version incremented:** `package.json` is the source of truth and WXT generates the manifest version. `0.1.0` is the first submission; bump the version for every later submission or resubmission.
-- [x] **Signing accounted for (Firefox unlisted):** off-store Firefox builds go through `task sign` (`web-ext sign --channel unlisted --upload-source-code`) to produce a signed `.xpi`; the release workflow requires `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`.
+- [x] **Signing accounted for (Firefox unlisted):** off-store Firefox builds go through `task sign` (`web-ext sign --channel unlisted --upload-source-code`) to produce a signed `.xpi`; the release workflow requires `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`. `0.1.0` was signed through AMO unlisted and published on GitHub Releases.
 
 ## Related
 

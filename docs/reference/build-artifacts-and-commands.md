@@ -55,6 +55,8 @@ All artifacts are written under `.output/`. This table is the canonical list of 
 | `.output/SHA256SUMS` | `task verify:artifact` | SHA-256 checksums for the Firefox zip, sources zip, and signed `.xpi` when present. |
 | `.output/release-notes.md` | `task release:notes` | Changelog section for the current version. |
 
+`v0.1.0` was tagged before the artifact-name change landed, so its GitHub Release assets retain the former `ygana-firefox-0.1.0-firefox.xpi`, `ygana-firefox-0.1.0-firefox.zip`, and `ygana-firefox-0.1.0-sources.zip` names. Releases from the next tag onward use the `ygana-<version>-*` names above.
+
 `SHA256SUMS` lines use the standard `sha256sum` format, so verify downloaded release files with `sha256sum -c SHA256SUMS` from the directory containing the artifacts. `task package:chrome` validates the Chrome manifest and archive contents without writing `SHA256SUMS`; Firefox release checksums and artifacts are unchanged.
 
 ## Versioning and release tags

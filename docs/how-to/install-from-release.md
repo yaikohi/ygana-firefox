@@ -6,6 +6,8 @@ Ygana's Firefox releases are published on [GitHub Releases](https://github.com/y
 
 1. Open the [latest release](https://github.com/yaikohi/ygana/releases/latest).
 2. Download `ygana-<version>-firefox.xpi`, `ygana-<version>-firefox.zip`, `ygana-<version>-sources.zip`, and `SHA256SUMS` into the same directory.
+
+   Note: the `v0.1.0` release was tagged before the artifact rename, so its assets still use the former `ygana-firefox-0.1.0-*` names (for example `ygana-firefox-0.1.0-firefox.xpi`). Download the exact filenames shown on that release; releases from the next tag onward use the `ygana-<version>-*` names above.
 3. Verify the downloads:
    ```sh
    sha256sum -c SHA256SUMS

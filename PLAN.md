@@ -118,8 +118,10 @@ Product:
 - [x] Improve code linting and formatting: add an automated formatter and code linter wired into `task check` and CI, document the style rules, and keep the build offline with no new network access ([spec](specs/015-linting-formatting-and-fallow.md))
 - [x] Add fallow for dead-code reduction: wire it into `task check`/CI, remove or justify unused files, exports, and dependencies, and document the baseline and policy ([spec](specs/015-linting-formatting-and-fallow.md))
 - [ ] Package the skill + pi extension as a Pi package (`pi install ./local-package`)
-- [ ] Publish Firefox add-on build (`task build` with `web-ext build`), maybe AMO
-- [x] Add Wiped Glass extension icons (edge-to-edge 16/32/48/128 manifest `icons`, `action.default_icon`, and Firefox light/dark `theme_icons`) and generate store listing visuals (1280×800 screenshot, 440×280 promotional tile, and 128×128 store upload icon with 16px padding) following `docs/how-to/store-submission-checklist.md`
+- [x] Publish Firefox add-on build (`task build` with `web-ext build`), maybe AMO (AMO unlisted signed release `v0.1.0`)
+- [x] Add Wiped Glass extension icons (edge-to-edge 16/32/48/128 manifest `icons`, `action.default_icon`, and Firefox light/dark `theme_icons`, and the 128×128 store upload icon with 16px padding) following `docs/how-to/store-submission-checklist.md`
+- [ ] Create 1280×800 store-listing screenshots and a 440×280 promotional tile, and add screenshots to README
+- [ ] Improve the toolbar icon's on/off state indicator: replace the overlapping red ON badge with a clearer ON/OFF design that stays legible at 16/32px and matches the Wiped Glass icon
 - [ ] Re-audit manifest permissions for least privilege (`storage`, `tabs`, `<all_urls>` content scripts), confirm `tabs` cannot be narrowed without losing same-host broadcasts, and keep permission justifications and Chrome User Data disclosures aligned with the store checklists
 - [ ] Remove the bundled `Function("return this")()` fallback (via build-time replacement, not dependency edits) so the package has zero `Function` constructor usage and `web-ext lint` reports no `DANGEROUS_EVAL` warning
 - [ ] Register/verify store accounts (Chrome Web Store publisher and AMO account linked to `ygana@ygana.local`), submit Firefox and Chrome listings, and record a clean-install smoke test of the submitted artifacts in Firefox and Chrome 120+ in `docs/how-to/store-submission-checklist.md`
