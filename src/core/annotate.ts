@@ -6,6 +6,7 @@ export interface Token {
   reading?: string | undefined;
   basic_form?: string | undefined;
   pos?: string | undefined;
+  pos_detail_1?: string | undefined;
 }
 
 export type Segment =
@@ -21,13 +22,26 @@ function kanaBasicWord(token: Token): string | null {
   return basic;
 }
 
-function isKanaWordToken(token: Token): boolean {
-  const surface = token.surface_form;
-  return surface.length >= 2 && isKanaOnly(surface) && KANA_CONTENT_POS.has(token.pos ?? "");
+function isAuxiliarySuru(token: Token, previous: Token | undefined): boolean {
+  const basic = token.basic_form?.trim();
+  if (token.surface_form !== "する" && basic !== "する") return false;
+  return previous?.pos === "名詞" && previous.pos_detail_1 === "サ変接続";
 }
 
-function resolveKanaWord(token: Token, hasEntry: (word: string) => boolean): string | null {
-  if (!isKanaWordToken(token)) return null;
+function isKanaWordToken(token: Token, previous?: Token): boolean {
+  const surface = token.surface_form;
+  if (surface.length < 2 || !isKanaOnly(surface) || !KANA_CONTENT_POS.has(token.pos ?? ""))
+    return false;
+  if (token.pos_detail_1 === "非自立") return false;
+  return !isAuxiliarySuru(token, previous);
+}
+
+function resolveKanaWord(
+  token: Token,
+  hasEntry: (word: string) => boolean,
+  previous?: Token,
+): string | null {
+  if (!isKanaWordToken(token, previous)) return null;
   const basic = kanaBasicWord(token);
   if (basic && hasEntry(basic)) return basic;
   if (hasEntry(token.surface_form)) return token.surface_form;
@@ -36,8 +50,9 @@ function resolveKanaWord(token: Token, hasEntry: (word: string) => boolean): str
 
 export function collectKanaCandidates(tokens: readonly Token[]): string[] {
   const words = new Set<string>();
-  for (const token of tokens) {
-    if (!isKanaWordToken(token)) continue;
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]!;
+    if (!isKanaWordToken(token, tokens[index - 1])) continue;
     const basic = kanaBasicWord(token);
     if (basic) words.add(basic);
     words.add(token.surface_form);
@@ -67,7 +82,8 @@ export function planTextRun(
   let cursor = 0;
   let firstNode = 0;
 
-  for (const token of tokens) {
+  for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
+    const token = tokens[tokenIndex]!;
     const surface = token.surface_form;
     if (!surface) continue;
     const start = cursor;
@@ -85,7 +101,9 @@ export function planTextRun(
             ? toKatakana(token.reading)
             : toHiragana(token.reading)
           : "";
-        const kanaWord = hasKanaEntry ? resolveKanaWord(token, hasKanaEntry) : null;
+        const kanaWord = hasKanaEntry
+          ? resolveKanaWord(token, hasKanaEntry, tokens[tokenIndex - 1])
+          : null;
         if (kanaWord) {
           results[i]!.segments.push({ kind: "kana", text: surface, word: kanaWord });
           results[i]!.annotatable = true;

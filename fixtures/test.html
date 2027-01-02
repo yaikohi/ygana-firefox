@@ -88,6 +88,7 @@
     <section class="case">
       <h2>Kana-only word tooltips</h2>
       <p id="kana-static">今日はする天気ですね。</p>
+      <p id="kana-suru-compound">日本語を勉強する。</p>
       <p id="kana-no-entry">テストとテストです。</p>
       <p><code id="kana-code">する</code></p>
       <p><button id="add-kana">Add dynamic kana sentence</button></p>
@@ -137,6 +138,11 @@
           ["勉強", "ベンキョウ"]
         ],
         "kanaStaticText": "今日はする天気ですね。",
+        "kanaSuruCompoundText": "日本語を勉強する。",
+        "kanaSuruCompoundExpected": [
+          ["日本語", "にほんご"],
+          ["勉強", "べんきょう"]
+        ],
         "kanaNoEntryText": "テストとテストです。",
         "kanaCodeText": "する",
         "dynamicKanaText": "今日はする天気ですね。",

@@ -94,6 +94,8 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     staticExpected,
     staticKatakanaExpected,
     kanaStaticText,
+    kanaSuruCompoundText,
+    kanaSuruCompoundExpected,
     kanaNoEntryText,
     kanaCodeText,
     dynamicKanaText,
@@ -547,6 +549,21 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(kanaState.codeText, kanaCodeText, "excluded kana code text unchanged");
   assert.equal(kanaState.codeKanaCount, 0, "excluded kana code not wrapped");
   assert.equal(kanaState.decorationLine, "none", "kana wrapper has no persistent underline");
+
+  const kanaSuruCompound = await page.waitForState(
+    "noun + suru compound annotations",
+    "#kana-suru-compound",
+    kanaSuruCompoundExpected,
+  );
+  const kanaSuruCompoundState = await client.execute(`
+    const root = document.querySelector("#kana-suru-compound");
+    const clone = root?.cloneNode(true);
+    clone?.querySelectorAll("rt").forEach((rt) => rt.remove());
+    return root ? { baseText: clone?.textContent ?? null, kanaCount: root.querySelectorAll("span.ygana-kana").length } : null;
+  `);
+  assert.equal(kanaSuruCompoundState?.baseText, kanaSuruCompoundText, "noun + suru base text");
+  assert.equal(kanaSuruCompoundState?.kanaCount, 0, "auxiliary suru is not wrapped");
+  assert.equal(kanaSuruCompound.rubyCount, 2, "noun + suru keeps kanji rubies");
 
   const kanaFocused = await client.execute(`
     const kana = document.querySelector("#kana-static span.ygana-kana");

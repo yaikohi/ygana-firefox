@@ -178,6 +178,63 @@ describe("planTextRun", () => {
     ]);
   });
 
+  it("leaves auxiliary and subsidiary suru untouched in noun + suru compounds", () => {
+    const hasEntry = (word: string) => ["する", "なる", "勉強"].includes(word);
+    expect(
+      planTextRun(
+        ["日本語を勉強する。"],
+        [
+          { surface_form: "日本語", reading: "ニホンゴ", pos: "名詞" },
+          { surface_form: "を", reading: "ヲ", pos: "助詞" },
+          {
+            surface_form: "勉強",
+            reading: "ベンキョウ",
+            basic_form: "勉強",
+            pos: "名詞",
+            pos_detail_1: "サ変接続",
+          },
+          {
+            surface_form: "する",
+            reading: "スル",
+            basic_form: "する",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "日本語", reading: "にほんご" },
+        { kind: "text", text: "を" },
+        { kind: "ruby", text: "勉強", reading: "べんきょう" },
+        { kind: "text", text: "する" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["ようになる"],
+        [
+          { surface_form: "よう", reading: "ヨウ", pos: "名詞" },
+          { surface_form: "に", reading: "ニ", pos: "助詞" },
+          {
+            surface_form: "なる",
+            reading: "ナル",
+            basic_form: "なる",
+            pos: "動詞",
+            pos_detail_1: "非自立",
+          },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([null]);
+  });
+
   it("ignores kana tokens that are not content words, too short, or not in JMdict", () => {
     const allEntries = () => true;
     const cases: Token[][] = [
@@ -186,6 +243,15 @@ describe("planTextRun", () => {
       [{ surface_form: "けど", reading: "ケド", pos: "接続詞" }],
       [{ surface_form: "ありがとう", reading: "アリガトウ", pos: "感動詞" }],
       [{ surface_form: "あ", reading: "ア", pos: "名詞" }],
+      [
+        {
+          surface_form: "なら",
+          reading: "ナラ",
+          basic_form: "なる",
+          pos: "動詞",
+          pos_detail_1: "非自立",
+        },
+      ],
     ];
     for (const tokens of cases) {
       const text = tokens.map((token) => token.surface_form).join("");
