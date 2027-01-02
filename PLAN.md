@@ -84,16 +84,16 @@ Verify: numbers before/after recorded in the commit body; `task check`; manual c
 ## Phase 4 — Capture conventions as a pi skill
 
 Product/docs:
-- [ ] Write `~/.pi/agent/skills/ygana-ext/SKILL.md` describing the architecture, DOM invariants, tokenizer usage, and verification steps
-- [ ] Trim duplicated detail out of `AGENTS.md` and point at the skill
+- [x] Write `~/.pi/agent/skills/ygana-ext/SKILL.md` describing the architecture, DOM invariants, tokenizer usage, and verification steps ([spec](specs/031-ygana-ext-skill.md))
+- [x] Trim duplicated detail out of `AGENTS.md` and point at the skill ([spec](specs/031-ygana-ext-skill.md))
 
 Pi practice:
-- [ ] Learn skill structure: frontmatter with a routing-focused `description` ("Use when changing Ygana's DOM annotation/...")
-- [ ] Test it cold: new session, ask a small change, confirm pi loads the skill and follows it
-- [ ] Use `/skill:ygana-ext ...` to force-load when the model misses it
+- [x] Learn skill structure: frontmatter with a routing-focused `description` ("Use when changing Ygana's DOM annotation/...")
+- [x] Test it cold: new session, ask a small change, confirm pi loads the skill and follows it ([spec](specs/031-ygana-ext-skill.md))
+- [x] Use `/skill:ygana-ext ...` to force-load when the model misses it
 - [ ] `/reload` after editing the skill in-session
 
-Verify: the cold-session test works without re-explaining conventions.
+Verify: the cold-session test works without re-explaining conventions ([spec](specs/031-ygana-ext-skill.md)).
 
 ## Phase 5 — Write a small pi extension
 
