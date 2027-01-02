@@ -60,6 +60,7 @@ Product:
 - [x] Add temporary reveal-all mode (hold a shortcut or click a badge) that leaves the saved preference unchanged ([spec](specs/024-temporary-reveal-all.md))
 - [x] Support per-site appearance profiles (reading colors, reading script, hover-only) overriding a global default ([spec](specs/025-per-site-appearance-profiles.md))
 - [x] Feedback fixes: configurable furigana gap with a larger default, concise options labels, and tighter status/section spacing ([spec](specs/028-feedback-fixes.md))
+- [x] Spot kana-only words (hiragana and katakana) on Japanese pages and show their translation on hover or focus, reusing the dictionary tooltip and vocabulary saving without adding furigana above kana text ([spec](specs/029-kana-word-tooltips.md))
 
 Pi practice:
 - [ ] Use a prompt template (`~/.pi/agent/prompts/`) for repeated requests, e.g. `/review-check` that runs lint and diffs against `AGENTS.md` invariants

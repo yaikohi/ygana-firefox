@@ -14,6 +14,7 @@ import type {
   SavedWord,
 } from "../core/vocabulary";
 import { positionTooltip } from "../core/tooltip-position";
+import { containsKanji } from "../core/kanji";
 import { isExcluded } from "./excluded";
 
 const TOOLTIP_CLASS = "ygana-dictionary-tooltip";
@@ -70,7 +71,7 @@ function rubyWordText(ruby: HTMLElement, baseText: string): string {
 
 function yganaRubyFromEvent(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
-  const ruby = target.closest("ruby.ygana-ruby");
+  const ruby = target.closest("ruby.ygana-ruby, span.ygana-kana");
   if (!ruby) return null;
   if (isExcluded(ruby.parentElement ?? ruby)) return null;
   return ruby as HTMLElement;
@@ -451,10 +452,11 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     const token = ++showToken;
     activeRuby = ruby;
     const script = options.getReadingScript();
-    const showIndividualKanji = options.getShowIndividualKanji();
+    const baseText = rubyBaseText(ruby);
+    const wantsKanji = options.getShowIndividualKanji() && containsKanji(baseText);
     const [wordResult, kanjiResult] = await Promise.allSettled([
       options.getWordDictionary(),
-      showIndividualKanji ? options.getDictionary() : Promise.resolve(null),
+      wantsKanji ? options.getDictionary() : Promise.resolve(null),
     ]);
     if (token !== showToken) return;
     if (!ruby.isConnected) {
@@ -463,7 +465,6 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     }
     if (wordResult.status === "rejected") console.warn("[ygana]", wordResult.reason);
     if (kanjiResult.status === "rejected") console.warn("[ygana]", kanjiResult.reason);
-    const baseText = rubyBaseText(ruby);
     const wordDictionary: WordDictionary | null =
       wordResult.status === "fulfilled" ? wordResult.value : null;
     const kanjiDictionary: KanjiDictionary | null =
@@ -476,7 +477,7 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
             ? null
             : lookupWordEntry(baseText, wordDictionary, script)));
     const kanjiEntries =
-      showIndividualKanji && kanjiDictionary !== null
+      wantsKanji && kanjiDictionary !== null
         ? lookupKanjiEntries(baseText, kanjiDictionary, script)
         : [];
     if (!wordEntry && kanjiEntries.length === 0) {

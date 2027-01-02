@@ -6,7 +6,10 @@ import { createAnnotator } from "../../src/dom/annotator";
 
 let tokenizeInputs: string[] = [];
 
-const dictionary: Record<string, [string, string | undefined][]> = {
+const dictionary: Record<
+  string,
+  [string, string | undefined, pos?: string | undefined, basic_form?: string | undefined][]
+> = {
   "今日はいい天気ですね。": [
     ["今日", "キョウ"],
     ["は", "ハ"],
@@ -90,6 +93,16 @@ const dictionary: Record<string, [string, string | undefined][]> = {
     ["の", "ノ"],
     ["テスト", "テスト"],
   ],
+  すれば: [
+    ["すれ", "スレ", "動詞", "する"],
+    ["ば", "バ", "助詞", undefined],
+  ],
+  きれいからありがとう: [
+    ["きれい", "キレイ", "名詞", undefined],
+    ["から", "カラ", "助詞", undefined],
+    ["ありがとう", "アリガトウ", "感動詞", undefined],
+  ],
+  テスト: [["テスト", "テスト", "名詞", undefined]],
 };
 
 function fakeTokenizer(): JapaneseTokenizer {
@@ -98,7 +111,12 @@ function fakeTokenizer(): JapaneseTokenizer {
       tokenizeInputs.push(text);
       const entry = dictionary[text];
       if (!entry) throw new Error(`unexpected tokenize input: ${text}`);
-      return entry.map(([surface_form, reading]) => ({ surface_form, reading }));
+      return entry.map(([surface_form, reading, pos, basic_form]) => ({
+        surface_form,
+        reading,
+        pos,
+        basic_form,
+      }));
     },
   };
 }
@@ -465,5 +483,43 @@ describe("annotator", () => {
     active = true;
     await annotator.processRoots([document.body]);
     expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(1);
+  });
+
+  it("wraps kana-only content tokens without ruby and resolves dictionary forms", async () => {
+    document.body.innerHTML = "<p id='target'>すれば</p><code id='excluded'>すれば</code>";
+    const annotator = createAnnotator(async () => fakeTokenizer(), {
+      hasWordEntry: async (word) => word === "する",
+    });
+    await annotator.processRoots([document.body]);
+
+    const kana = document.querySelector<HTMLElement>("#target span.ygana-kana");
+    expect(kana).not.toBeNull();
+    expect(kana?.textContent).toBe("すれ");
+    expect(kana?.getAttribute("tabindex")).toBe("0");
+    expect(kana?.getAttribute("data-ygana-word")).toBe("する");
+    expect(document.querySelectorAll("ruby.ygana-ruby")).toHaveLength(0);
+    expect(document.getElementById("target")?.textContent).toBe("すれば");
+    expect(document.querySelector("#excluded span.ygana-kana")).toBeNull();
+    expect(annotator.isOwnedNode(kana!)).toBe(true);
+
+    await annotator.processRoots([document.body]);
+    expect(document.querySelectorAll("span.ygana-kana")).toHaveLength(1);
+
+    annotator.removeAnnotations(document.body);
+    expect(document.querySelector("span.ygana-kana")).toBeNull();
+    expect(document.getElementById("target")?.textContent).toBe("すれば");
+  });
+
+  it("leaves non-content and missing-entry kana tokens untouched", async () => {
+    document.body.innerHTML = "<p id='a'>きれいからありがとう</p><p id='b'>テスト</p>";
+    const annotator = createAnnotator(async () => fakeTokenizer(), {
+      hasWordEntry: async (word) => ["きれい", "から", "ありがとう"].includes(word),
+    });
+    await annotator.processRoots([document.body]);
+
+    const wrapped = [...document.querySelectorAll("span.ygana-kana")];
+    expect(wrapped.map((node) => node.textContent)).toEqual(["きれい"]);
+    expect(document.getElementById("a")?.textContent).toBe("きれいからありがとう");
+    expect(document.getElementById("b")?.textContent).toBe("テスト");
   });
 });

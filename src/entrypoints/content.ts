@@ -2,6 +2,7 @@ import { browser } from "wxt/browser";
 import { defineContentScript } from "wxt/utils/define-content-script";
 import "../styles/content.css";
 import { containsJapanese } from "../core/kanji";
+import { lookupWordEntry } from "../core/dictionary";
 import { loadTokenizer } from "../core/tokenizer";
 import { isSiteStateMessage } from "../core/site-state";
 import { APPEARANCE_KEY, DEFAULT_APPEARANCE, parseAppearance } from "../core/appearance";
@@ -96,10 +97,6 @@ export default defineContentScript({
       return tokenizerPromise;
     };
 
-    const annotator = createAnnotator(getTokenizer, {
-      isActive: () => enabled,
-      getReadingScript: () => appearance.readingScript,
-    });
     let dictionaryPromise: ReturnType<typeof loadKanjiDictionary> | null = null;
     const getDictionary = () => {
       if (!dictionaryPromise) {
@@ -122,6 +119,18 @@ export default defineContentScript({
       }
       return wordDictionaryPromise;
     };
+    const annotator = createAnnotator(getTokenizer, {
+      isActive: () => enabled,
+      getReadingScript: () => appearance.readingScript,
+      hasWordEntry: async (word) => {
+        try {
+          return lookupWordEntry(word, await getWordDictionary()) !== null;
+        } catch (err) {
+          console.warn("[ygana]", err);
+          return false;
+        }
+      },
+    });
     const tooltip = createDictionaryTooltip({
       getDictionary,
       getWordDictionary,

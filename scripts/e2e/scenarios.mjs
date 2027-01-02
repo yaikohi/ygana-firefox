@@ -93,6 +93,18 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     staticText,
     staticExpected,
     staticKatakanaExpected,
+    kanaStaticText,
+    kanaSuruCompoundText,
+    kanaSuruCompoundExpected,
+    kanaYouNiNaruText,
+    kanaYouNiNaruExpected,
+    kanaKamoShirenaiText,
+    kanaKamoShirenaiExpected,
+    kanaKudasaiText,
+    kanaKudasaiExpected,
+    kanaNoEntryText,
+    kanaCodeText,
+    dynamicKanaText,
     inlineBoundaryText,
     inlineBoundaryExpected,
     flexNoticeText,
@@ -503,6 +515,199 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     siteRubyHtml,
     "site ruby untouched by tooltip hover",
   );
+
+  const kanaState = await page.waitFor(
+    "kana-only annotations",
+    `
+      const root = document.querySelector("#kana-static");
+      const wrapper = root?.querySelector("span.ygana-kana");
+      if (!root || !wrapper) return null;
+      const clone = root.cloneNode(true);
+      clone.querySelectorAll("rt").forEach((rt) => rt.remove());
+      const noEntry = document.getElementById("kana-no-entry");
+      const code = document.getElementById("kana-code");
+      return {
+        baseText: clone.textContent,
+        wrapperText: wrapper.textContent,
+        word: wrapper.getAttribute("data-ygana-word"),
+        tabindex: wrapper.getAttribute("tabindex"),
+        kanaCount: root.querySelectorAll("span.ygana-kana").length,
+        rubyCount: root.querySelectorAll("ruby.ygana-ruby").length,
+        wrapperRubyCount: wrapper.querySelectorAll("ruby").length,
+        noEntryText: noEntry?.textContent ?? null,
+        noEntryKanaCount: noEntry?.querySelectorAll("span.ygana-kana").length ?? null,
+        codeText: code?.textContent ?? null,
+        codeKanaCount: code?.querySelectorAll("span.ygana-kana").length ?? null,
+        decorationLine: getComputedStyle(wrapper).textDecorationLine,
+      };
+    `,
+    (state) => state !== null,
+  );
+  assert.equal(kanaState.baseText, kanaStaticText, "kana paragraph base text");
+  assert.equal(kanaState.wrapperText, "する", "kana wrapper text");
+  assert.equal(kanaState.word, null, "kana wrapper omits redundant dictionary word");
+  assert.equal(kanaState.tabindex, "0", "kana wrapper focusable");
+  assert.equal(kanaState.kanaCount, 1, "kana wrapper count");
+  assert.equal(kanaState.rubyCount, 2, "kana paragraph keeps kanji ruby");
+  assert.equal(kanaState.wrapperRubyCount, 0, "kana wrapper has no ruby");
+  assert.equal(kanaState.noEntryText, kanaNoEntryText, "missing-entry kana text unchanged");
+  assert.equal(kanaState.noEntryKanaCount, 0, "missing-entry kana not wrapped");
+  assert.equal(kanaState.codeText, kanaCodeText, "excluded kana code text unchanged");
+  assert.equal(kanaState.codeKanaCount, 0, "excluded kana code not wrapped");
+  assert.equal(kanaState.decorationLine, "none", "kana wrapper has no persistent underline");
+
+  const kanaSuruCompound = await page.waitForState(
+    "noun + suru compound annotations",
+    "#kana-suru-compound",
+    kanaSuruCompoundExpected,
+  );
+  const kanaSuruCompoundState = await client.execute(`
+    const root = document.querySelector("#kana-suru-compound");
+    const clone = root?.cloneNode(true);
+    clone?.querySelectorAll("rt").forEach((rt) => rt.remove());
+    return root ? { baseText: clone?.textContent ?? null, kanaCount: root.querySelectorAll("span.ygana-kana").length } : null;
+  `);
+  assert.equal(kanaSuruCompoundState?.baseText, kanaSuruCompoundText, "noun + suru base text");
+  assert.equal(kanaSuruCompoundState?.kanaCount, 0, "auxiliary suru is not wrapped");
+  assert.equal(kanaSuruCompound.rubyCount, 2, "noun + suru keeps kanji rubies");
+
+  const kanaAuxiliaryCases = [
+    ["#kana-you-ni-naru", "you-ni-naru", kanaYouNiNaruText, kanaYouNiNaruExpected],
+    ["#kana-kamo-shirenai", "kamo-shirenai", kanaKamoShirenaiText, kanaKamoShirenaiExpected],
+    ["#kana-kudasai", "kudasai", kanaKudasaiText, kanaKudasaiExpected],
+  ];
+  for (const [selector, label, text, expected] of kanaAuxiliaryCases) {
+    const state = await page.waitForState(
+      `kana auxiliary ${label} annotations`,
+      selector,
+      expected,
+    );
+    const detail = await client.execute(`
+      const root = document.querySelector(${JSON.stringify(selector)});
+      const clone = root?.cloneNode(true);
+      clone?.querySelectorAll("rt").forEach((rt) => rt.remove());
+      return root
+        ? {
+            baseText: clone?.textContent ?? null,
+            kanaCount: root.querySelectorAll("span.ygana-kana").length,
+          }
+        : null;
+    `);
+    assert.equal(detail?.baseText, text, `${label} base text`);
+    assert.equal(detail?.kanaCount, 0, `${label} is not wrapped`);
+    assert.equal(state.rubyCount, expected.length, `${label} keeps kanji rubies`);
+  }
+
+  const kanaFocused = await client.execute(`
+    const kana = document.querySelector("#kana-static span.ygana-kana");
+    if (!kana) return false;
+    kana.scrollIntoView({ block: "center" });
+    kana.focus();
+    return document.activeElement === kana;
+  `);
+  assert.equal(kanaFocused, true, "kana wrapper receives keyboard focus");
+  const kanaTooltip = await page.waitFor(
+    "kana word tooltip",
+    `
+      const kana = document.querySelector("#kana-static span.ygana-kana");
+      const tooltip = document.querySelector(".ygana-dictionary-tooltip");
+      if (!kana || !tooltip || tooltip.hidden) return null;
+      const kanaStyle = getComputedStyle(kana);
+      const tooltipStyle = getComputedStyle(tooltip);
+      return {
+        decorationLine: kanaStyle.textDecorationLine,
+        decorationStyle: kanaStyle.textDecorationStyle,
+        wordText: tooltip.querySelector(".ygana-dictionary-word-text")?.textContent ?? "",
+        meanings: tooltip.querySelector(".ygana-dictionary-word .ygana-dictionary-meanings")?.textContent ?? "",
+        kanjiEntryCount: tooltip.querySelectorAll(".ygana-dictionary-entry").length,
+        tooltipText: tooltip.textContent ?? "",
+        position: tooltipStyle.position,
+        pointerEvents: tooltipStyle.pointerEvents,
+        saveText: tooltip.querySelector(".ygana-dictionary-save")?.textContent ?? null,
+        active: document.activeElement === kana,
+      };
+    `,
+    (value) => value !== null,
+  );
+  assert.equal(kanaTooltip.decorationLine, "underline", "focused kana underline");
+  assert.equal(kanaTooltip.decorationStyle, "dotted", "focused kana dotted underline");
+  assert.equal(kanaTooltip.wordText, "する", "kana tooltip headword");
+  assert.ok(kanaTooltip.meanings.includes("to do"), "kana tooltip meanings");
+  assert.equal(kanaTooltip.kanjiEntryCount, 0, "kana tooltip omits individual kanji entries");
+  assert.ok(kanaTooltip.tooltipText.includes("する"), "kana tooltip shows word");
+  assert.equal(kanaTooltip.position, "fixed", "kana tooltip position");
+  assert.equal(kanaTooltip.pointerEvents, "none", "kana tooltip pointer events");
+  assert.equal(kanaTooltip.saveText, "Save", "kana tooltip save action");
+  assert.equal(kanaTooltip.active, true, "kana tooltip focus stays on wrapper");
+
+  await client.execute(`
+    document.querySelector(".ygana-dictionary-tooltip .ygana-dictionary-save")?.click();
+    return true;
+  `);
+  await page.waitFor(
+    "kana word saved from tooltip",
+    `const save = document.querySelector(".ygana-dictionary-tooltip .ygana-dictionary-save"); return save?.textContent ?? null;`,
+    (value) => value === "Saved",
+  );
+  await client.execute(`
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return true;
+  `);
+  await page.waitFor(
+    "kana tooltip hidden after Escape",
+    `const tooltip = document.querySelector(".ygana-dictionary-tooltip"); return tooltip ? tooltip.hidden : null;`,
+    (value) => value === true,
+  );
+  const kanaAfterEscape = await client.execute(`
+    const kana = document.querySelector("#kana-static span.ygana-kana");
+    const tooltip = document.querySelector(".ygana-dictionary-tooltip");
+    return kana
+      ? {
+          active: document.activeElement === kana,
+          decorationLine: getComputedStyle(kana).textDecorationLine,
+          tooltipHidden: tooltip ? tooltip.hidden : null,
+        }
+      : null;
+  `);
+  assert.deepEqual(
+    kanaAfterEscape,
+    { active: true, decorationLine: "underline", tooltipHidden: true },
+    "Escape hides kana tooltip without clearing focus underline",
+  );
+  await client.execute(`
+    document.querySelector("#kana-static span.ygana-kana")?.blur();
+    return true;
+  `);
+  await page.waitFor(
+    "kana underline hidden after blur",
+    `const kana = document.querySelector("#kana-static span.ygana-kana"); return kana ? getComputedStyle(kana).textDecorationLine : null;`,
+    (value) => value === "none",
+  );
+
+  await client.execute(`document.getElementById("add-kana").click(); return true;`);
+  const dynamicKana = await page.waitFor(
+    "dynamic kana annotations",
+    `
+      const root = document.querySelector("#dynamic-kana p");
+      const kana = root?.querySelector("span.ygana-kana");
+      if (!root || !kana) return null;
+      const clone = root.cloneNode(true);
+      clone.querySelectorAll("rt").forEach((rt) => rt.remove());
+      return {
+        baseText: clone.textContent,
+        kanaText: kana.textContent,
+        tabindex: kana.getAttribute("tabindex"),
+        kanaCount: root.querySelectorAll("span.ygana-kana").length,
+        rubyCount: root.querySelectorAll("ruby.ygana-ruby").length,
+      };
+    `,
+    (state) => state !== null,
+  );
+  assert.equal(dynamicKana.baseText, dynamicKanaText, "dynamic kana base text");
+  assert.equal(dynamicKana.kanaText, "する", "dynamic kana wrapper text");
+  assert.equal(dynamicKana.tabindex, "0", "dynamic kana wrapper focusable");
+  assert.equal(dynamicKana.kanaCount, 1, "dynamic kana wrapper count");
+  assert.equal(dynamicKana.rubyCount, 2, "dynamic kana paragraph keeps kanji ruby");
 
   const tightLayoutScript = `
     const paragraph = document.getElementById("tight-lines");
@@ -996,6 +1201,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     const text = document.createElement("p");
     text.id = "spa-text";
     text.textContent = ${JSON.stringify(spacedText)};
+    const kana = document.createElement("p");
+    kana.id = "spa-kana";
+    kana.textContent = ${JSON.stringify(dynamicKanaText)};
     const code = document.createElement("pre");
     const codeEl = document.createElement("code");
     codeEl.id = "spa-code";
@@ -1005,7 +1213,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     translate.id = "spa-translate";
     translate.setAttribute("translate", "no");
     translate.textContent = ${JSON.stringify(spaTranslateText)};
-    view.append(text, code, translate);
+    view.append(text, kana, code, translate);
     document.body.replaceChildren(view);
     history.pushState({}, "", "/test.html?view=spa");
     return { url: location.href };
@@ -1017,6 +1225,34 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(spaState.baseText, spacedText, "SPA paragraph base text");
   assert.equal(spaState.rubyCount, spaExpected.length, "SPA paragraph ruby count");
   assert.equal(spaState.nestedRubyCount, 0, "SPA paragraph nested ruby");
+
+  const spaKana = await page.waitFor(
+    "SPA kana annotation",
+    `
+      const root = document.getElementById("spa-kana");
+      const wrapper = root?.querySelector("span.ygana-kana");
+      if (!root || !wrapper) return null;
+      const clone = root.cloneNode(true);
+      clone.querySelectorAll("rt").forEach((rt) => rt.remove());
+      return {
+        baseText: clone.textContent,
+        wrapperText: wrapper.textContent,
+        rubyCount: root.querySelectorAll("ruby.ygana-ruby").length,
+        kanaCount: root.querySelectorAll("span.ygana-kana").length,
+        wrapperRubyCount: wrapper.querySelectorAll("ruby").length,
+      };
+    `,
+    (state) =>
+      state !== null &&
+      state.kanaCount === 1 &&
+      state.rubyCount === 2 &&
+      state.wrapperRubyCount === 0,
+  );
+  assert.equal(spaKana.baseText, dynamicKanaText, "SPA kana paragraph base text");
+  assert.equal(spaKana.wrapperText, "する", "SPA kana wrapper text");
+  assert.equal(spaKana.rubyCount, 2, "SPA kana paragraph kanji ruby count");
+  assert.equal(spaKana.kanaCount, 1, "SPA kana paragraph wrapper count");
+  assert.equal(spaKana.wrapperRubyCount, 0, "SPA kana wrapper has no ruby");
 
   const spaExcluded = await client.execute(`
     const code = document.getElementById("spa-code");
