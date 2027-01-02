@@ -4,7 +4,7 @@ Ygana separates furigana from base text with a configurable gap so readings do n
 
 1. Open Ygana's controls from the toolbar:
    - Click the Ygana toolbar button and open **More appearance settings** (or the header **Options** link) to reach the full options page.
-   - You can also open `about:addons`, select **Ygana**, and choose **Preferences** (or **Options**), or open `about:debugging#/runtime/this-firefox`, find Ygana, and choose **Options**.
+   - Alternatively, open Ygana's options from your browser's extension details (Firefox: **Preferences**/**Options** under `about:addons`; Chrome: **Details** → **Extension options** under `chrome://extensions`).
 2. Under **Appearance on web pages**, choose **Tight**, **Balanced** (default), or **Airy** under **Furigana gap**.
 3. The **Preview** updates immediately. Changes save automatically, and open tabs update their furigana gap without reloading.
 

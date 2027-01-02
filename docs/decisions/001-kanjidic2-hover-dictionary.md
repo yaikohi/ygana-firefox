@@ -20,6 +20,10 @@ Derive a compact gzipped JSON payload keyed by kanji character, containing only 
 
 Attribution must identify KANJIDIC2, EDRDG, the source URL, the CC BY-SA 4.0 license, and that the data was modified for this extension. The notice applies to the dictionary data and its derivative payload; the extension source code remains under `LICENSE`.
 
+## Implementation note
+
+The dictionary loader now runs in the background script: content scripts request lookups over runtime messaging, and the background script lazily fetches and caches the bundled payloads from extension URLs. The payloads remain outside `web_accessible_resources`. The source, license, size budget, and offline guarantees above are unchanged.
+
 ## Consequences
 
 - Hover lookup is fast and fully offline, with a small packaged footprint and no new runtime dependency.
