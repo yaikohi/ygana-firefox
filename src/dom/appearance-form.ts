@@ -1,5 +1,6 @@
 import {
   DEFAULT_APPEARANCE,
+  isReadingGap,
   isReadingScript,
   isReadingStyle,
   isThemePreference,
@@ -9,6 +10,7 @@ import {
   resolveFuriganaColor,
   toColorInputValue,
   type AppearanceSettings,
+  type ReadingGap,
   type ReadingScript,
   type ReadingStyle,
   type ThemePreference,
@@ -45,6 +47,13 @@ function readReadingStyle(doc: Document, fallback: ReadingStyle): ReadingStyle {
   return fallback;
 }
 
+function readReadingGap(doc: Document, fallback: ReadingGap): ReadingGap {
+  for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="readingGap"]')) {
+    if (input.checked && isReadingGap(input.value)) return input.value;
+  }
+  return fallback;
+}
+
 function readTooltipPlacement(doc: Document, fallback: TooltipPlacement): TooltipPlacement {
   for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="tooltipPlacement"]')) {
     if (input.checked && isTooltipPlacement(input.value)) return input.value;
@@ -74,7 +83,7 @@ function updatePreview(doc: Document, settings: AppearanceSettings): void {
   const reading = doc.getElementById("preview-reading");
   if (!preview || !reading) return;
   preview.dataset.theme = settings.theme;
-  setReadingStyleVariables(preview.style, settings.readingStyle);
+  setReadingStyleVariables(preview.style, settings.readingStyle, settings.readingGap);
   reading.textContent =
     settings.readingScript === "katakana"
       ? toKatakana(PREVIEW_READING)
@@ -127,6 +136,7 @@ export function readAppearanceForm(
     darkColor: readColor(doc, "#dark-color", base.darkColor),
     readingScript: readReadingScript(doc, base.readingScript),
     readingStyle: readReadingStyle(doc, base.readingStyle),
+    readingGap: readReadingGap(doc, base.readingGap),
     hoverOnly: readCheckbox(doc, "#hover-only", base.hoverOnly),
     showIndividualKanji: readCheckbox(doc, "#show-individual-kanji", base.showIndividualKanji),
     tooltipPlacement: readTooltipPlacement(doc, base.tooltipPlacement),
@@ -142,6 +152,9 @@ function fillAppearanceForm(doc: Document, settings: AppearanceSettings): void {
   }
   for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="readingStyle"]')) {
     input.checked = input.value === settings.readingStyle;
+  }
+  for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="readingGap"]')) {
+    input.checked = input.value === settings.readingGap;
   }
   for (const input of doc.querySelectorAll<HTMLInputElement>('input[name="tooltipPlacement"]')) {
     input.checked = input.value === settings.tooltipPlacement;

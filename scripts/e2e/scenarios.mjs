@@ -218,7 +218,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.ok(near(comfortableHorizontal.fontSize, 9.92), "comfortable reading size");
   assert.equal(comfortableHorizontal.fontWeight, "600", "comfortable reading weight");
   assert.equal(comfortableHorizontal.borderRadius, "3px", "comfortable reading radius");
-  assert.ok(near(comfortableHorizontal.marginBottom, 3.1744), "comfortable reading clearance");
+  assert.ok(near(comfortableHorizontal.marginBottom, 5.952), "comfortable reading clearance");
   assert.ok(near(comfortableHorizontal.paddingLeft, 2.1824), "comfortable reading padding");
   assert.ok(near(comfortableHorizontal.paddingBottom, 0), "comfortable padding bottom");
   assert.ok(near(comfortableHorizontal.paddingTop, 0), "comfortable padding top");
@@ -596,7 +596,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     const gap = Math.max(rightGap, leftGap);
     if (mode === "vertical-rl") {
       assert.ok(gap > 0.5, `${label} reading does not overlap base glyphs: ${gap}`);
-      assert.ok(near(state.marginLeft, 3.1744), `${label} clearance: ${state.marginLeft}`);
+      assert.ok(near(state.marginLeft, 5.952), `${label} clearance: ${state.marginLeft}`);
       assert.ok(near(state.marginRight, 0), `${label} margin right: ${state.marginRight}`);
       assert.ok(near(state.paddingTop, 2.1824), `${label} padding top: ${state.paddingTop}`);
       assert.ok(
@@ -608,7 +608,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       assert.ok(near(gap, state.marginLeft, 0.35), `${label} reading clearance gap: ${gap}`);
     } else {
       assert.ok(gap >= -0.05, `${label} reading does not overlap base glyphs: ${gap}`);
-      assert.ok(near(state.marginRight, 3.1744), `${label} clearance: ${state.marginRight}`);
+      assert.ok(near(state.marginRight, 5.952), `${label} clearance: ${state.marginRight}`);
       assert.ok(near(state.marginLeft, 0), `${label} margin left: ${state.marginLeft}`);
       assert.ok(near(state.paddingTop, 2.1824), `${label} padding top: ${state.paddingTop}`);
       assert.ok(
@@ -720,13 +720,13 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   );
   assert.ok(mixedState.horizontal, "mixed horizontal reading style");
   assert.equal(mixedState.horizontal.writingMode, "horizontal-tb", "mixed horizontal reading mode");
-  assert.ok(near(mixedState.horizontal.marginBottom, 3.1744), "mixed horizontal clearance");
+  assert.ok(near(mixedState.horizontal.marginBottom, 5.952), "mixed horizontal clearance");
   assert.ok(near(mixedState.horizontal.paddingLeft, 2.1824), "mixed horizontal padding");
   assert.ok(near(mixedState.horizontal.marginLeft, 0), "mixed horizontal margin left");
   assert.ok(near(mixedState.horizontal.paddingTop, 0), "mixed horizontal padding top");
   assert.ok(mixedState.vertical, "mixed vertical reading style");
   assert.equal(mixedState.vertical.writingMode, "vertical-rl", "mixed vertical reading mode");
-  assert.ok(near(mixedState.vertical.marginLeft, 3.1744), "mixed vertical clearance");
+  assert.ok(near(mixedState.vertical.marginLeft, 5.952), "mixed vertical clearance");
   assert.ok(near(mixedState.vertical.paddingTop, 2.1824), "mixed vertical padding");
   assert.ok(near(mixedState.vertical.marginBottom, 0), "mixed vertical margin bottom");
   assert.ok(near(mixedState.vertical.paddingLeft, 0), "mixed vertical padding left");
@@ -1080,7 +1080,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
         katakana: katakana.checked,
         comfortable: comfortable.checked,
         tooltipPlacement: tooltipPlacement?.value ?? null,
+        readingGap: document.querySelector('input[name="readingGap"]:checked')?.value ?? null,
         previewSize: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-size") ?? null,
+        previewClearance: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-clearance") ?? null,
         hoverOnly: document.getElementById("hover-only")?.checked ?? null,
         lightColor: document.getElementById("light-color")?.value ?? null,
         darkColor: document.getElementById("dark-color")?.value ?? null,
@@ -1094,7 +1096,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       !state.katakana &&
       state.comfortable &&
       state.tooltipPlacement === "near-word" &&
+      state.readingGap === "balanced" &&
       state.previewSize === "0.62em" &&
+      state.previewClearance === "0.6em" &&
       state.hoverOnly === true &&
       state.lightColor === "#0052a3" &&
       state.darkColor === "#9ccaff",
@@ -1116,6 +1120,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     const tooltipPlacement = document.querySelector('input[name="tooltipPlacement"][value="bottom-left"]');
     tooltipPlacement.checked = true;
     tooltipPlacement.dispatchEvent(new Event("change", { bubbles: true }));
+    const readingGap = document.querySelector('input[name="readingGap"][value="airy"]');
+    readingGap.checked = true;
+    readingGap.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
   `);
   await page.waitFor(
@@ -1133,8 +1140,10 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
         large: large?.checked ?? null,
         previewSize: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-size") ?? null,
         previewWeight: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-weight") ?? null,
+        previewClearance: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-clearance") ?? null,
         hoverOnly: document.getElementById("hover-only")?.checked ?? null,
         tooltipPlacement: document.querySelector('input[name="tooltipPlacement"]:checked')?.value ?? null,
+        readingGap: document.querySelector('input[name="readingGap"]:checked')?.value ?? null,
       };
     `,
     (state) =>
@@ -1146,8 +1155,10 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       state.large &&
       state.previewSize === "0.72em" &&
       state.previewWeight === "700" &&
+      state.previewClearance === "0.85em" &&
       state.hoverOnly === true &&
-      state.tooltipPlacement === "bottom-left",
+      state.tooltipPlacement === "bottom-left" &&
+      state.readingGap === "airy",
   );
   const storedAppearance = await client.execute(`
     return browser.storage.local.get("appearance").then((stored) => stored.appearance ?? null);
@@ -1157,7 +1168,8 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(storedAppearance?.readingStyle, "large", "stored reading style");
   assert.equal(storedAppearance?.hoverOnly, true, "stored hover-only mode");
   assert.equal(storedAppearance?.tooltipPlacement, "bottom-left", "stored tooltip placement");
-  assert.equal(storedAppearance?.version, 2, "stored appearance version");
+  assert.equal(storedAppearance?.readingGap, "airy", "stored furigana gap");
+  assert.equal(storedAppearance?.version, 3, "stored appearance version");
   assert.equal(
     await client
       .execute(`
@@ -1202,7 +1214,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(contentThemeVars.readingWeight, "700", "open page large reading weight");
   assert.equal(contentThemeVars.readingPadding, "0.30em", "open page large reading padding");
   assert.equal(contentThemeVars.readingRadius, "4px", "open page large reading radius");
-  assert.equal(contentThemeVars.readingClearance, "0.42em", "open page large reading clearance");
+  assert.equal(contentThemeVars.readingClearance, "0.85em", "open page large reading clearance");
   const contentReadingStyle = await client.execute(`
     const rt = document.querySelector("#spa-text ruby.ygana-ruby rt");
     if (!rt) return null;
@@ -1238,7 +1250,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.ok(near(contentReadingStyle.paddingRight, 3.456), "large reading padding right");
   assert.equal(contentReadingStyle.borderRadius, "4px", "large reading computed radius");
   assert.ok(
-    near(contentReadingStyle.marginBottom, 4.8384),
+    near(contentReadingStyle.marginBottom, 9.792),
     `large reading computed clearance: ${contentReadingStyle.marginBottom}`,
   );
   assert.ok(near(contentReadingStyle.marginLeft, 0), "large reading margin left");
@@ -1408,7 +1420,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(largeVertical.fontWeight, "700", "large vertical weight");
   assert.equal(largeVertical.borderRadius, "4px", "large vertical radius");
   assert.ok(
-    near(largeVertical.marginLeft, 4.8384),
+    near(largeVertical.marginLeft, 9.792),
     `large vertical clearance: ${largeVertical.marginLeft}`,
   );
   assert.ok(near(largeVertical.marginRight, 0), "large vertical margin right");
@@ -1431,7 +1443,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   const largeVerticalLr = await client.execute(verticalLayoutScript("#vertical-lr"));
   assert.ok(largeVerticalLr, "large vertical-lr annotations available after reload");
   assert.equal(largeVerticalLr.writingMode, "vertical-lr", "large vertical-lr writing mode");
-  assert.ok(near(largeVerticalLr.marginRight, 4.8384), "large vertical-lr clearance");
+  assert.ok(near(largeVerticalLr.marginRight, 9.792), "large vertical-lr clearance");
   assert.ok(near(largeVerticalLr.paddingTop, 3.456), "large vertical-lr padding top");
   assert.ok(near(largeVerticalLr.paddingLeft, 0), "large vertical-lr padding left");
   assert.ok(near(largeVerticalLr.marginLeft, 0), "large vertical-lr margin left");
@@ -1451,7 +1463,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
         hiragana: hiragana.checked,
         katakana: katakana.checked,
         large: large.checked,
+        readingGap: document.querySelector('input[name="readingGap"]:checked')?.value ?? null,
         previewSize: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-size") ?? null,
+        previewClearance: document.getElementById("preview")?.style.getPropertyValue("--ygana-reading-clearance") ?? null,
         hoverOnly: document.getElementById("hover-only")?.checked ?? null,
       };
     `,
@@ -1461,7 +1475,9 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
       state.katakana &&
       !state.hiragana &&
       state.large &&
+      state.readingGap === "airy" &&
       state.previewSize === "0.72em" &&
+      state.previewClearance === "0.85em" &&
       state.hoverOnly === true,
   );
   const reloadedStoredAppearance = await client.execute(`
@@ -1479,6 +1495,7 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     "stored reading style after reload",
   );
   assert.equal(reloadedStoredAppearance?.hoverOnly, true, "stored hover-only mode after reload");
+  assert.equal(reloadedStoredAppearance?.readingGap, "airy", "stored furigana gap after reload");
 
   await client.request("WebDriver:SwitchToWindow", { handle: fixtureHandle });
   await client.execute(`window.__yganaE2eMarker = "alive"; return true;`);

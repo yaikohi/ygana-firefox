@@ -16,7 +16,7 @@ describe("furigana line spacing CSS", () => {
     expect(rtRule).toMatch(/position:\s*static\s*!important/);
     expect(rtRule).toMatch(/inset:\s*auto\s*!important/);
     expect(rtRule).toMatch(
-      /margin-block:\s*0 var\(--ygana-reading-clearance,\s*0\.32em\)\s*!important/,
+      /margin-block:\s*0 var\(--ygana-reading-clearance,\s*0\.6em\)\s*!important/,
     );
     expect(rtRule).toMatch(/margin-inline:\s*0\s*!important/);
     expect(rtRule).toMatch(/transform:\s*none\s*!important/);
@@ -46,7 +46,7 @@ describe("furigana line spacing CSS", () => {
     expect(previewRule).toMatch(/font-weight:\s*var\(--ygana-reading-weight,\s*600\)/);
     expect(previewRule).toMatch(/padding:\s*0 var\(--ygana-reading-padding-inline,\s*0\.22em\)/);
     expect(previewRule).toMatch(/border-radius:\s*var\(--ygana-reading-radius,\s*3px\)/);
-    expect(previewRule).toMatch(/margin:\s*0 0 var\(--ygana-reading-clearance,\s*0\.32em\)/);
+    expect(previewRule).toMatch(/margin:\s*0 0 var\(--ygana-reading-clearance,\s*0\.6em\)/);
     expect(fogCss).toMatch(/\.segmented-3\s*\{[^}]*grid-template-columns:\s*repeat\(3,/);
     expect(fogCss).toMatch(/\.segmented-3:has\(\.segment:nth-child\(2\)[^}]*--clear-x:\s*50%/);
   });

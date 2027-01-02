@@ -205,12 +205,14 @@ A misty neutral field with one grounded moss accent and a pale sea-glass counter
 - **Headline** (650, 16px, line-height 1.35): Section headings and preview headings.
 - **Intro** (400, 15px, line-height 1.55): One-line page purpose under the title.
 - **Body / Label** (400, 14px and 13px, line-height 1.55): Card legends, control labels and copy.
-- **Reading preview** (400, 28px, line-height 1.8): The large `情報` sample in popup and options; the furigana `<rt>` scales with the selected Compact, Comfortable (default), or Large preset in the preview and on web pages.
+- **Reading preview** (400, 28px, line-height 1.8): The large `情報` sample in popup and options; the furigana `<rt>` scales with the selected Compact, Comfortable (default), or Large preset and sits in a left-aligned overlay above the sample so base characters keep their spacing. Page annotations use native ruby with `ruby-align: start` and left text alignment.
 - **Hint** (400, 12px, line-height 1.5): Supporting notes, capped at 66ch.
 - **Mono** (400, 12px, tabular numerals): Hex color outputs only.
 
 ### Named Rules
 **The Measured Hint Rule.** Supporting notes stop at 66ch and never stretch the full options column.
+
+**The Aligned Reading Rule.** Furigana bases sit left-aligned; preview readings float in their own overlay above the sample instead of stretching base characters, and page annotations align native ruby to the start.
 
 ## Layout
 The options page is a single centered column, `max-width: 720px`, with `14px` top margin and `20px 28px 28px` shell padding; narrow screens (`max-width: 480px`) reduce the shell to `calc(100% - 24px)` with `20px 14px 26px` padding. The popup is a fixed `360px` column with `14px 14px 12px` shell padding.
@@ -237,7 +239,7 @@ Radii step up with surface size: 2px furigana backing, 5px reading highlight, 7p
 
 ## Components
 - **Fog Chrome Frame.** A blurred translucent shell (`fog-chrome`) with droplet-speck radial background, a 1px translucent edge, inset highlight and ambient shadow; it holds the header, persistent site row, cards and tabs without swallowing them; the popup has no global footer.
-- **Preview Card.** Opaque `Reading Card` with a 16px radius, a header row (`Preview` + `always shown`), a large ruby sample (`情報を読む`) and an opaque tooltip sample showing `情報` with its inline reading and meaning.
+- **Preview Card.** Opaque `Reading Card` with a 16px radius, a header row (`Preview` + `always shown`), the preview hint directly beneath that row before the sample, a large ruby sample (`情報を読む`) whose reading sits in a left-aligned overlay so base characters keep their spacing, and an opaque tooltip sample showing `情報` with its inline reading and meaning.
 - **Field Card.** Opaque card (`radius 14px`, `padding 12px 16px 14px`) with a floating legend, supporting hint and a control. Used for theme, furigana colors, reading style, reading script, reading visibility and dictionary options.
 - **Segmented Control.** Two-column or three-column track with a tinted background, 4px padding and a raised selected option; the selected option gets a 0.18s color/background transition, and the track’s condensation mask clears around the checked side.
 - **Tab Bar.** Two-column popup navigation (**Reading**, **Vocabulary**, with **Reading** selected on every open) with a half-width raised sliding indicator (`transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1)`), a 520ms one-shot sheen, and a condensation mask that clears around `--tab-x`; keyboard arrow/Home/End handling and reduced-motion collapse remain.
@@ -254,6 +256,7 @@ Radii step up with surface size: 2px furigana backing, 5px reading highlight, 7p
 - **Do** keep every reading surface opaque and put glass only on the chrome frame.
 - **Do** provide both complete light and dark token sets, with explicit `data-theme` selection.
 - **Do** cap hints at 66ch and keep the options column at 720px.
+- **Do** place the preview hint directly under the `Preview` header row and keep reading preview ruby left-aligned above its base characters.
 - **Do** preserve visible focus rings, keyboard operation and the reduced-motion collapse.
 - **Do** keep motion tied to the active control: tab indicator/sheen, segment selection and switch ripple.
 
@@ -262,4 +265,5 @@ Radii step up with surface size: 2px furigana backing, 5px reading highlight, 7p
 - **Don't** add page-load fade-ins, ambient loop animations or decorative sweeps beyond the active-control sheen.
 - **Don't** introduce photographic images or icon libraries; the droplet brand mark is the only illustration.
 - **Don't** replace native input controls with pointer-only divs or remove focus-visible outlines.
+- **Don't** let preview readings stretch or spread the base characters; keep furigana in a left-aligned overlay and page annotations aligned to start.
 - **Don't** invent flashcard settings in the empty state before the feature exists.

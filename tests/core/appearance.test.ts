@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   APPEARANCE_VERSION,
   DEFAULT_APPEARANCE,
+  READING_GAP_PRESETS,
   READING_STYLE_PRESETS,
   isHoverOnly,
+  isReadingGap,
   isReadingScript,
   isReadingStyle,
   isShowIndividualKanji,
@@ -24,6 +26,7 @@ describe("appearance settings", () => {
       darkColor: "#9ccaff",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -34,6 +37,7 @@ describe("appearance settings", () => {
       darkColor: "#9ccaff",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -48,6 +52,7 @@ describe("appearance settings", () => {
         darkColor: "#ABCDEF",
         readingScript: "katakana",
         readingStyle: "large",
+        readingGap: "balanced",
         hoverOnly: true,
         showIndividualKanji: false,
       }),
@@ -57,6 +62,7 @@ describe("appearance settings", () => {
       darkColor: "#ABCDEF",
       readingScript: "katakana",
       readingStyle: "large",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: false,
       tooltipPlacement: "near-word",
@@ -67,6 +73,7 @@ describe("appearance settings", () => {
       darkColor: "#def",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -81,6 +88,7 @@ describe("appearance settings", () => {
         darkColor: "#abcdef",
         readingScript: "romaji",
         readingStyle: "giant",
+        readingGap: "balanced",
         hoverOnly: "yes",
         showIndividualKanji: "no",
       }),
@@ -90,6 +98,7 @@ describe("appearance settings", () => {
       darkColor: "#abcdef",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -100,6 +109,7 @@ describe("appearance settings", () => {
       darkColor: "#9ccaff",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -110,6 +120,7 @@ describe("appearance settings", () => {
       darkColor: "#9ccaff",
       readingScript: "hiragana",
       readingStyle: "comfortable",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -146,9 +157,25 @@ describe("appearance settings", () => {
       parseAppearance({
         version: APPEARANCE_VERSION,
         readingStyle: "compact",
+        readingGap: "balanced",
         hoverOnly: false,
       }),
     ).toMatchObject({ readingStyle: "compact", hoverOnly: false });
+  });
+
+  it("accepts tight, balanced, and airy furigana gaps only", () => {
+    expect(isReadingGap("tight")).toBe(true);
+    expect(isReadingGap("balanced")).toBe(true);
+    expect(isReadingGap("airy")).toBe(true);
+    expect(isReadingGap("giant")).toBe(false);
+    expect(isReadingGap(undefined)).toBe(false);
+    expect(parseAppearance({ readingGap: "airy" }).readingGap).toBe("airy");
+    expect(parseAppearance({ readingGap: "huge" }).readingGap).toBe("balanced");
+    expect(READING_GAP_PRESETS).toEqual({
+      tight: "0.4em",
+      balanced: "0.6em",
+      airy: "0.85em",
+    });
   });
 
   it("exposes the compact, comfortable, and large reading style metrics", () => {
@@ -158,21 +185,18 @@ describe("appearance settings", () => {
         fontWeight: "500",
         paddingInline: "0.14em",
         borderRadius: "2px",
-        clearance: "0.22em",
       },
       comfortable: {
         fontSize: "0.62em",
         fontWeight: "600",
         paddingInline: "0.22em",
         borderRadius: "3px",
-        clearance: "0.32em",
       },
       large: {
         fontSize: "0.72em",
         fontWeight: "700",
         paddingInline: "0.30em",
         borderRadius: "4px",
-        clearance: "0.42em",
       },
     });
   });
@@ -186,6 +210,7 @@ describe("appearance settings", () => {
     expect(parseAppearance({ version: APPEARANCE_VERSION, hoverOnly: false }).hoverOnly).toBe(
       false,
     );
+    expect(parseAppearance({ version: 2, hoverOnly: false }).hoverOnly).toBe(false);
     expect(parseAppearance({ hoverOnly: false }).hoverOnly).toBe(true);
     expect(parseAppearance({ hoverOnly: "true" }).hoverOnly).toBe(true);
   });
@@ -218,6 +243,7 @@ describe("appearance settings", () => {
       parseAppearance({
         theme: "dark",
         readingStyle: "large",
+        readingGap: "balanced",
         tooltipPlacement: "sideways",
       }),
     ).toEqual({
@@ -226,6 +252,7 @@ describe("appearance settings", () => {
       darkColor: "#9ccaff",
       readingScript: "hiragana",
       readingStyle: "large",
+      readingGap: "balanced" as const,
       hoverOnly: true,
       showIndividualKanji: true,
       tooltipPlacement: "near-word",
@@ -248,6 +275,7 @@ describe("appearance settings", () => {
       darkColor: "#222",
       readingScript: "hiragana" as const,
       readingStyle: "comfortable" as const,
+      readingGap: "balanced" as const,
       hoverOnly: false,
       showIndividualKanji: true,
       tooltipPlacement: "near-word" as const,

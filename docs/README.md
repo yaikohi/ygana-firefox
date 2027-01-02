@@ -11,6 +11,7 @@
   - [Change the furigana color](how-to/change-furigana-color.md)
   - [Change the reading script](how-to/change-reading-script.md)
   - [Change the reading style](how-to/change-reading-style.md)
+  - [Change the furigana gap](how-to/change-furigana-gap.md)
   - [Hide readings until hover or focus](how-to/hide-readings-until-hover.md)
   - [Override appearance for one site](how-to/override-appearance-for-one-site.md)
   - [Look up a word or kanji](how-to/look-up-kanji.md)

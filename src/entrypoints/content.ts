@@ -50,7 +50,7 @@ export default defineContentScript({
     const applyAppearance = () => {
       appearance = resolveSiteAppearance(globalAppearance, siteOverrides);
       applyFuriganaColor(document, appearance);
-      applyReadingStyle(document, appearance.readingStyle);
+      applyReadingStyle(document, appearance.readingStyle, appearance.readingGap);
       applyHoverOnly(document, appearance.hoverOnly);
     };
     applyAppearance();

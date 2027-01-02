@@ -3,7 +3,7 @@
 Ygana keeps furigana out of the way until you need a reading. By default, readings are hidden until you hover an annotated word or reach it with the keyboard.
 
 1. Open Ygana's controls from the toolbar:
-   - Click the Ygana toolbar button and use the checkbox **Show readings only on hover or focus** in the **Reading** tab, or open the options page with **More appearance settings** (or the header **Options** link) and look under **Readings** → **Reading visibility**. When the options page is opened from a supported site, its **This site** section can override this setting for that exact hostname.
+   - Click the Ygana toolbar button and use the checkbox **Show readings only on hover or focus** in the **Reading** tab, or open the options page with **More appearance settings** (or the header **Options** link) and look under **Readings** → **Visibility**. When the options page is opened from a supported site, its **This site** section can override this setting for that exact hostname.
    - You can also open `about:addons`, select **Ygana**, and choose **Preferences** (or **Options**), or open `about:debugging#/runtime/this-firefox`, find Ygana, and choose **Options**.
 2. Leave **Show readings only on hover or focus** checked (the default). Uncheck it to keep readings always visible. The **Preview** always shows readings even while they are hidden on web pages.
 3. Changes save automatically. Readings in open tabs update immediately without reloading, including annotations added later.

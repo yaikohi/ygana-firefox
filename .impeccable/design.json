@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-30T10:48:43Z",
+  "generatedAt": "2027-01-02T18:46:49Z",
   "title": "Design System: Ygana",
   "extensions": {
     "colorMeta": {
@@ -224,17 +224,9 @@
       "name": "Fog Chrome Frame",
       "kind": "custom",
       "refersTo": "chrome-frame",
-      "description": "Translucent blurred shell with droplet speckling and a lifted edge; wraps options and popup content while inner cards stay opaque.",
+      "description": "Translucent blurred shell with droplet speckling and a lifted edge; wraps options and popup content while inner cards, site row and tabs stay legible.",
       "html": "<main class=\"ds-chrome\"><header class=\"ds-chrome-header\"><span class=\"ds-chrome-brand\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" aria-hidden=\"true\"><path d=\"M12 3.2c3.1 3.4 5.5 6.3 5.5 9.3a5.5 5.5 0 1 1-11 0c0-3 2.4-5.9 5.5-9.3Z\" fill=\"currentColor\"/><path d=\"M9.2 12.4c.4 1.7 1.4 2.8 3 3.2\" stroke=\"#f7fbfa\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg><span class=\"ds-chrome-name\">Ygana</span></span><h1 class=\"ds-chrome-title\">Options</h1></header><p class=\"ds-chrome-hint\">Changes save automatically and apply to open tabs.</p></main>",
       "css": ".ds-chrome { position: relative; box-sizing: border-box; width: 100%; max-width: 720px; padding: 20px 28px 28px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 22px; background-color: rgba(247, 251, 250, 0.62); background-image: radial-gradient(circle at 14% 16%, rgba(94, 129, 122, 0.32) 0 2px, transparent 2.5px), radial-gradient(circle at 82% 22%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 64% 74%, rgba(94, 129, 122, 0.32) 0 2.5px, transparent 3px), radial-gradient(circle at 26% 86%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 90% 58%, rgba(94, 129, 122, 0.32) 0 1px, transparent 1.5px); background-repeat: no-repeat; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 18px 48px rgba(23, 49, 47, 0.14); -webkit-backdrop-filter: blur(18px) saturate(1.05); backdrop-filter: blur(18px) saturate(1.05); color: #102522; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 1.55; }\n.ds-chrome-header { display: flex; flex-direction: column; gap: 8px; }\n.ds-chrome-brand { display: inline-flex; align-items: center; gap: 8px; color: #1c5b53; }\n.ds-chrome-name { color: #102522; font-size: 13px; font-weight: 650; letter-spacing: 0.02em; }\n.ds-chrome-title { margin: 0; font-size: 30px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; }\n.ds-chrome-hint { margin: 4px 0 0; max-width: 66ch; color: #46615c; font-size: 12px; line-height: 1.5; }\n.ds-chrome:hover { border-color: rgba(255, 255, 255, 0.82); }\n.ds-chrome:focus-visible { outline: 2px solid #1c5b53; outline-offset: 3px; }"
-    },
-    {
-      "name": "Preview Card",
-      "kind": "card",
-      "refersTo": "reading-card",
-      "description": "Opaque surface showing the reading sample and the shipped tooltip anatomy.",
-      "html": "<section class=\"ds-preview\" aria-labelledby=\"ds-preview-title\"><div class=\"ds-preview-head\"><h2 id=\"ds-preview-title\" class=\"ds-preview-title\">Preview</h2><span class=\"ds-preview-flag\">always shown</span></div><p class=\"ds-preview-text\"><ruby class=\"ds-preview-ruby\">情報<rt class=\"ds-preview-rt\">じょうほう</rt></ruby>を読む</p><div class=\"ds-preview-tooltip\"><div class=\"ds-preview-tooltip-head\"><span class=\"ds-preview-word\">情報</span><span class=\"ds-preview-reading\">じょうほう</span></div><p class=\"ds-preview-meaning\">information; news</p></div><p class=\"ds-preview-hint\">The preview always shows readings, even when they are hidden on web pages.</p></section>",
-      "css": ".ds-preview { box-sizing: border-box; padding: 14px; margin-bottom: 12px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 16px; background: #f7fbfa; color: #102522; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; }\n.ds-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }\n.ds-preview-title { margin: 0; font-size: 16px; line-height: 1.35; font-weight: 650; }\n.ds-preview-flag { color: #46615c; font-size: 11.5px; }\n.ds-preview-text { margin: 12px 0; font-size: 28px; line-height: 1.8; }\n.ds-preview-rt { padding: 2px 5px; border-radius: 5px; font-size: 0.45em; font-weight: 600; }\n.ds-preview-tooltip { padding: 12px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 12px; background: #ffffff; font-size: 13px; }\n.ds-preview-tooltip-head { display: flex; align-items: baseline; gap: 8px; }\n.ds-preview-word { font-size: 18px; font-weight: 650; }\n.ds-preview-reading { color: #1c5b53; font-size: 12.5px; }\n.ds-preview-meaning { margin: 4px 0 0; }\n.ds-preview-hint { margin: 12px 0 0; max-width: 66ch; color: #46615c; font-size: 12px; line-height: 1.5; }\n.ds-preview:hover { border-color: rgba(28, 91, 83, 0.3); }\n.ds-preview:focus-within { outline: 2px solid #1c5b53; outline-offset: 3px; }"
     },
     {
       "name": "Field Card",
@@ -253,6 +245,20 @@
       "css": ".ds-segmented { position: relative; isolation: isolate; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 4px; margin-bottom: 10px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 10px; background: rgba(16, 37, 34, 0.07); font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; }\n.ds-segmented::after { content: \"\"; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit; background-color: rgba(232, 241, 239, 0.62); background-image: radial-gradient(circle at 14% 16%, rgba(94, 129, 122, 0.32) 0 2px, transparent 2.5px), radial-gradient(circle at 82% 22%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 64% 74%, rgba(94, 129, 122, 0.32) 0 2.5px, transparent 3px), radial-gradient(circle at 26% 86%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 90% 58%, rgba(94, 129, 122, 0.32) 0 1px, transparent 1.5px); background-repeat: no-repeat; opacity: 0.55; -webkit-mask-image: radial-gradient(ellipse 34% 85% at var(--ds-clear-x, 25%) 50%, transparent 0 55%, #000 100%); mask-image: radial-gradient(ellipse 34% 85% at var(--ds-clear-x, 25%) 50%, transparent 0 55%, #000 100%); }\n.ds-segmented:has(.ds-segment:first-child .ds-segment-input:checked)::after { --ds-clear-x: 25%; }\n.ds-segmented:has(.ds-segment:last-child .ds-segment-input:checked)::after { --ds-clear-x: 75%; }\n.ds-segment { position: relative; z-index: 1; display: block; cursor: pointer; }\n.ds-segment-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }\n.ds-segment-label { display: block; padding: 8px 12px; border-radius: 7px; color: #46615c; font-size: 13px; text-align: center; transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }\n.ds-segment:hover .ds-segment-label { color: #102522; }\n.ds-segment-input:checked + .ds-segment-label { background: #ffffff; color: #102522; font-weight: 650; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }\n.ds-segment-input:focus-visible + .ds-segment-label { outline: 2px solid #1c5b53; outline-offset: 2px; }\n.ds-segment-input:active + .ds-segment-label { background: #f7fbfa; }\n.ds-segment-input:disabled + .ds-segment-label { opacity: 0.55; }"
     },
     {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "description": "Two-column popup navigation (Reading, Vocabulary) with Reading selected on every open, a half-width raised sliding indicator, one-shot clearing sheen, and condensation clearing around the active tab.",
+      "html": "<nav class=\"ds-tabs\" role=\"tablist\" aria-label=\"Ygana controls\"><span class=\"ds-tab-indicator\" aria-hidden=\"true\"></span><button class=\"ds-tab\" type=\"button\" role=\"tab\" aria-selected=\"true\">Reading</button><button class=\"ds-tab\" type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Vocabulary</button></nav>",
+      "css": ".ds-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; margin-bottom: 12px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 12px; background: rgba(16, 37, 34, 0.07); font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; }\n.ds-tabs::after { content: \"\"; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background-color: rgba(232, 241, 239, 0.62); background-image: radial-gradient(circle at 14% 16%, rgba(94, 129, 122, 0.32) 0 2px, transparent 2.5px), radial-gradient(circle at 82% 22%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 64% 74%, rgba(94, 129, 122, 0.32) 0 2.5px, transparent 3px), radial-gradient(circle at 26% 86%, rgba(94, 129, 122, 0.32) 0 1.5px, transparent 2px), radial-gradient(circle at 90% 58%, rgba(94, 129, 122, 0.32) 0 1px, transparent 1.5px); background-repeat: no-repeat; opacity: 0.6; -webkit-mask-image: radial-gradient(ellipse 34% 90% at 25% 50%, transparent 0 55%, #000 100%); mask-image: radial-gradient(ellipse 34% 90% at 25% 50%, transparent 0 55%, #000 100%); }\n.ds-tab-indicator { position: absolute; top: 4px; bottom: 4px; left: 4px; z-index: 1; width: calc((100% - 8px) / 2); border-radius: 8px; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); transform: translateX(0); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }\n.ds-tab { position: relative; z-index: 3; min-height: 34px; padding: 8px 6px; border: 0; border-radius: 8px; background: transparent; color: #46615c; font-family: inherit; font-size: 12.5px; cursor: pointer; transition: color 0.18s ease; }\n.ds-tab[aria-selected=\"true\"] { color: #102522; font-weight: 650; }\n.ds-tab:hover { color: #102522; }\n.ds-tab:focus-visible { outline: 2px solid #1c5b53; outline-offset: 1px; }"
+    },
+    {
+      "name": "Site Row",
+      "kind": "card",
+      "description": "Persistent opaque card above the popup tabs with Current site, a wrapping exact hostname, live status, the site switch and the hostname-only hint; remaining states stay on every tab.",
+      "html": "<section class=\"ds-site-row\" aria-label=\"Current site\"><div class=\"ds-site-context\"><span class=\"ds-site-label\">Current site</span><span class=\"ds-site-host\">www.nhk.or.jp</span></div><div class=\"ds-site-controls\"><p class=\"ds-site-status\" role=\"status\">On</p><label class=\"ds-site-switch\"><input type=\"checkbox\" role=\"switch\" aria-label=\"Enable Ygana on this site\" checked /><span class=\"ds-site-track\"><span class=\"ds-site-thumb\"></span></span></label></div><p class=\"ds-site-hint\">Applies to this hostname only. Changes update open tabs.</p></section>",
+      "css": ".ds-site-row { padding: 12px 14px; margin-bottom: 12px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 14px; background: #f7fbfa; color: #102522; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; font-size: 13px; line-height: 1.55; }\n.ds-site-context { display: flex; align-items: baseline; gap: 8px; min-width: 0; }\n.ds-site-label { flex: none; color: #46615c; font-size: 11.5px; font-weight: 600; }\n.ds-site-host { min-width: 0; font-family: inherit; font-size: 11.5px; overflow-wrap: anywhere; }\n.ds-site-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }\n.ds-site-status { margin: 0; color: #1d6245; font-size: 12px; }\n.ds-site-switch { position: relative; display: inline-flex; width: 46px; height: 28px; flex: none; cursor: pointer; }\n.ds-site-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }\n.ds-site-track { position: relative; display: block; width: 100%; height: 100%; border-radius: 999px; background: #5e817a; transition: background 0.18s ease; }\n.ds-site-thumb { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #f7fbfa; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); transition: transform 0.18s ease; }\n.ds-site-switch input:checked + .ds-site-track { background: #1c5b53; }\n.ds-site-switch input:checked + .ds-site-track .ds-site-thumb { transform: translateX(18px); }\n.ds-site-switch input:focus-visible + .ds-site-track { outline: 2px solid #1c5b53; outline-offset: 3px; }\n.ds-site-hint { margin: 6px 0 0; max-width: 66ch; color: #46615c; font-size: 12px; line-height: 1.5; }"
+    },
+    {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "secondary-button",
@@ -264,17 +270,9 @@
       "name": "Text Button",
       "kind": "button",
       "refersTo": "text-button",
-      "description": "Underlined accent link button for navigating from popup to options.",
-      "html": "<button type=\"button\" class=\"ds-text-button\">All options</button>",
+      "description": "Underlined accent link button used for the header Options link and More appearance settings.",
+      "html": "<button type=\"button\" class=\"ds-text-button\">Options</button>",
       "css": ".ds-text-button { box-sizing: border-box; min-height: 28px; padding: 4px 2px; border: 0; background: transparent; color: #1c5b53; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }\n.ds-text-button:hover { color: #102522; }\n.ds-text-button:focus-visible { outline: 2px solid #1c5b53; outline-offset: 3px; }\n.ds-text-button:active { color: #102522; }"
-    },
-    {
-      "name": "Checkbox Row",
-      "kind": "input",
-      "refersTo": "checkbox",
-      "description": "Full-width row pairing stacked label and hint with a native 20px checkbox.",
-      "html": "<label class=\"ds-check-row\" for=\"ds-hover-only\"><span class=\"ds-check-copy\"><span class=\"ds-check-title\">Show readings only on hover or focus</span><span class=\"ds-check-hint\">Turn this off to keep readings always visible. You can also press Tab to focus a word and reveal its reading.</span></span><input class=\"ds-check-input\" id=\"ds-hover-only\" type=\"checkbox\" checked /></label>",
-      "css": ".ds-check-row { box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; cursor: pointer; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; }\n.ds-check-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.ds-check-title { color: #102522; font-size: 13.5px; }\n.ds-check-hint { max-width: 66ch; color: #46615c; font-size: 12px; line-height: 1.5; }\n.ds-check-input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: #1c5b53; cursor: pointer; }\n.ds-check-row:hover .ds-check-title { color: #1c5b53; }\n.ds-check-input:focus-visible { outline: 2px solid #1c5b53; outline-offset: 3px; }\n.ds-check-input:active { accent-color: #184740; }"
     },
     {
       "name": "Toggle Switch",
@@ -285,12 +283,11 @@
       "css": ".ds-switch { position: relative; display: inline-flex; width: 46px; height: 28px; flex: none; cursor: pointer; }\n.ds-switch-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }\n.ds-switch-track { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 999px; background: #5e817a; transition: background 0.2s ease; }\n.ds-switch-thumb { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #f7fbfa; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28); transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease; }\n.ds-switch:hover .ds-switch-track { filter: brightness(0.97); }\n.ds-switch-input:checked + .ds-switch-track { background: #1c5b53; }\n.ds-switch-input:checked + .ds-switch-track .ds-switch-thumb { transform: translateX(18px); background: #f7fcfa; }\n.ds-switch-input:focus-visible + .ds-switch-track { outline: 2px solid #1c5b53; outline-offset: 3px; }\n.ds-switch-input:active + .ds-switch-track { box-shadow: 0 0 0 4px rgba(111, 154, 162, 0.25); }\n.ds-switch-input:disabled + .ds-switch-track { opacity: 0.55; }\n.ds-switch-input:disabled { cursor: default; }"
     },
     {
-      "name": "Status Text",
+      "name": "Confirmation Dialog",
       "kind": "custom",
-      "refersTo": "hint",
-      "description": "Live status line for save feedback with success, error and pending color states.",
-      "html": "<p class=\"ds-status\" role=\"status\" aria-live=\"polite\">Saved.</p>",
-      "css": ".ds-status { min-height: 20px; margin: 0; color: #1d6245; font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; line-height: 1.55; font-variant-numeric: tabular-nums; }\n.ds-status[data-state=\"pending\"] { color: #46615c; }\n.ds-status[data-state=\"error\"] { color: #9b2c22; }\n.ds-status:hover { color: #102522; }"
+      "description": "Duplicate-prompt modal pattern: backdrop with role dialog, heading and copy, Cancel focused first, Escape cancels, focus returns to trigger; danger-styled Clear history explains only history is removed while saved words and lists remain.",
+      "html": "<div class=\"ds-dialog-backdrop\"><div class=\"ds-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ds-dialog-title\"><h2 id=\"ds-dialog-title\">Clear history?</h2><p class=\"ds-dialog-copy\">Only history is removed. Saved words and lists stay.</p><div class=\"ds-dialog-actions\"><button class=\"ds-dialog-cancel\" type=\"button\">Cancel</button><button class=\"ds-dialog-danger\" type=\"button\">Clear history</button></div></div></div>",
+      "css": ".ds-dialog-backdrop { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(8, 18, 16, 0.55); font-family: \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", ui-sans-serif, system-ui, sans-serif; }\n.ds-dialog { width: min(520px, 100%); max-height: 90vh; overflow: auto; padding: 16px; border: 1px solid rgba(16, 37, 34, 0.14); border-radius: 16px; background: #ffffff; color: #102522; box-shadow: 0 18px 48px rgba(23, 49, 47, 0.14); }\n.ds-dialog h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.35; }\n.ds-dialog-copy { margin: 0 0 12px; color: #46615c; font-size: 12.5px; line-height: 1.5; }\n.ds-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }\n.ds-dialog-cancel, .ds-dialog-danger { min-height: 36px; padding: 8px 14px; border-radius: 10px; font: inherit; font-size: 13px; cursor: pointer; }\n.ds-dialog-cancel { border: 1px solid #5e817a; background: transparent; color: #102522; }\n.ds-dialog-danger { border: 1px solid #9b2c22; background: #9b2c22; color: #f7fbfa; }\n.ds-dialog-cancel:hover { background: rgba(28, 91, 83, 0.08); }\n.ds-dialog-danger:hover { background: #8b251c; }\n.ds-dialog-cancel:focus-visible, .ds-dialog-danger:focus-visible { outline: 2px solid #1c5b53; outline-offset: 3px; }"
     },
     {
       "name": "Dictionary Tooltip",
@@ -328,6 +325,11 @@
         "section": "typography"
       },
       {
+        "name": "The Aligned Reading Rule",
+        "body": "Furigana bases sit left-aligned; preview readings float in their own overlay above the sample instead of stretching base characters, and page annotations align native ruby to the start.",
+        "section": "typography"
+      },
+      {
         "name": "The Condensation Rule",
         "body": "Motion is limited to the active-control sheen, the sliding tab indicator and the switch ripple; the page does not fade in, sweep artifacts or run ambient loops.",
         "section": "elevation"
@@ -337,6 +339,7 @@
       "Do keep every reading surface opaque and put glass only on the chrome frame.",
       "Do provide both complete light and dark token sets, with explicit `data-theme` selection.",
       "Do cap hints at 66ch and keep the options column at 720px.",
+      "Do place the preview hint directly under the `Preview` header row and keep reading preview ruby left-aligned above its base characters.",
       "Do preserve visible focus rings, keyboard operation and the reduced-motion collapse.",
       "Do keep motion tied to the active control: tab indicator/sheen, segment selection and switch ripple."
     ],
@@ -345,12 +348,13 @@
       "Don't add page-load fade-ins, ambient loop animations or decorative sweeps beyond the active-control sheen.",
       "Don't introduce photographic images or icon libraries; the droplet brand mark is the only illustration.",
       "Don't replace native input controls with pointer-only divs or remove focus-visible outlines.",
+      "Don't let preview readings stretch or spread the base characters; keep furigana in a left-aligned overlay and page annotations aligned to start.",
       "Don't invent flashcard settings in the empty state before the feature exists."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "90fcdc8e4fd26f9c5a4cb8b11879ea6a408cfb82fe500f0cf4db918f129c4420"
+    "digest": "e490e8dccbadbe2b71d45aab6c2ab9428888f216b9cf84e876eee9ea3a79c8c0"
   }
 }

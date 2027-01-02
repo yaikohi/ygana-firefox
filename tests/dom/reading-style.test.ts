@@ -23,31 +23,32 @@ describe("reading style variables", () => {
   });
 
   it("applies compact, comfortable, and large metrics to the document root", () => {
-    applyReadingStyle(document, "compact");
+    applyReadingStyle(document, "compact", "tight");
     expect(document.documentElement.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.55em");
     expect(document.documentElement.style.getPropertyValue(READING_WEIGHT_VAR)).toBe("500");
     expect(document.documentElement.style.getPropertyValue(READING_PADDING_VAR)).toBe("0.14em");
     expect(document.documentElement.style.getPropertyValue(READING_RADIUS_VAR)).toBe("2px");
-    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.22em");
+    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.4em");
 
-    applyReadingStyle(document, "comfortable");
+    applyReadingStyle(document, "comfortable", "balanced");
     expect(document.documentElement.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.62em");
     expect(document.documentElement.style.getPropertyValue(READING_WEIGHT_VAR)).toBe("600");
     expect(document.documentElement.style.getPropertyValue(READING_PADDING_VAR)).toBe("0.22em");
     expect(document.documentElement.style.getPropertyValue(READING_RADIUS_VAR)).toBe("3px");
-    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.32em");
+    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.6em");
 
-    applyReadingStyle(document, "large");
+    applyReadingStyle(document, "large", "airy");
     expect(document.documentElement.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.72em");
     expect(document.documentElement.style.getPropertyValue(READING_WEIGHT_VAR)).toBe("700");
     expect(document.documentElement.style.getPropertyValue(READING_PADDING_VAR)).toBe("0.30em");
     expect(document.documentElement.style.getPropertyValue(READING_RADIUS_VAR)).toBe("4px");
-    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.42em");
+    expect(document.documentElement.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.85em");
   });
 
   it("sets the same variables on an element for the preview", () => {
     const preview = document.createElement("section");
-    setReadingStyleVariables(preview.style, "large");
+    setReadingStyleVariables(preview.style, "large", "balanced");
+    expect(preview.style.getPropertyValue(READING_CLEARANCE_VAR)).toBe("0.6em");
     expect(preview.style.getPropertyValue(READING_SIZE_VAR)).toBe("0.72em");
     expect(preview.style.getPropertyValue(READING_WEIGHT_VAR)).toBe("700");
     expect(document.documentElement.style.getPropertyValue(READING_SIZE_VAR)).toBe("");

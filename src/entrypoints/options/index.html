@@ -46,6 +46,9 @@
             <h2 id="preview-title">Preview</h2>
             <span class="preview-hint">always shown</span>
           </div>
+          <p class="hint"
+            >The preview always shows readings, even when they are hidden on web pages.</p
+          >
           <p class="preview-text">
             <ruby class="ygana-ruby" id="preview-ruby"
               >情報<rt id="preview-reading">じょうほう</rt></ruby
@@ -58,16 +61,13 @@
             </div>
             <p class="tooltip-sample-meaning">information; news</p>
           </div>
-          <p class="hint"
-            >The preview always shows readings, even when they are hidden on web pages.</p
-          >
         </section>
 
         <section class="settings-section" aria-labelledby="appearance-heading">
           <h2 id="appearance-heading">Appearance on web pages</h2>
           <p class="hint"
-            >Theme, colors, and reading style affect furigana on web pages, and the preview updates
-            as you change them.</p
+            >Theme, colors, reading style, and furigana gap affect web pages, and the preview
+            updates as you change them.</p
           >
           <fieldset class="field-card">
             <legend>Theme</legend>
@@ -82,13 +82,13 @@
             <p class="hint">Readings use the chosen theme on every page.</p>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Furigana colors</legend>
+            <legend>Colors</legend>
             <p class="hint"
               >The reading gets a pale backing in light theme and a dark backing in dark theme,
               matched to the theme for contrast.</p
             >
             <div class="color-row">
-              <label for="light-color">Light theme furigana color</label>
+              <label for="light-color">Light theme</label>
               <div class="color-controls">
                 <input type="color" id="light-color" name="lightColor" />
                 <output class="color-value" id="light-color-value" for="light-color"
@@ -97,7 +97,7 @@
               </div>
             </div>
             <div class="color-row">
-              <label for="dark-color">Dark theme furigana color</label>
+              <label for="dark-color">Dark theme</label>
               <div class="color-controls">
                 <input type="color" id="dark-color" name="darkColor" />
                 <output class="color-value" id="dark-color-value" for="dark-color">#9ccaff</output>
@@ -105,7 +105,7 @@
             </div>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Reading style</legend>
+            <legend>Style</legend>
             <div class="segmented segmented-3">
               <label class="segment"
                 ><input type="radio" name="readingStyle" value="compact" /><span
@@ -121,14 +121,31 @@
                 ><input type="radio" name="readingStyle" value="large" /><span>Large</span></label
               >
             </div>
-            <p class="hint">Adjusts reading size and spacing; Comfortable is the default.</p>
+            <p class="hint">Adjusts reading size and weight; Comfortable is the default.</p>
+          </fieldset>
+          <fieldset class="field-card">
+            <legend>Furigana gap</legend>
+            <div class="segmented segmented-3">
+              <label class="segment"
+                ><input type="radio" name="readingGap" value="tight" /><span>Tight</span></label
+              >
+              <label class="segment"
+                ><input type="radio" name="readingGap" value="balanced" /><span
+                  >Balanced</span
+                ></label
+              >
+              <label class="segment"
+                ><input type="radio" name="readingGap" value="airy" /><span>Airy</span></label
+              >
+            </div>
+            <p class="hint">Space between furigana and base text; Balanced is the default.</p>
           </fieldset>
         </section>
 
         <section class="settings-section" aria-labelledby="readings-heading">
           <h2 id="readings-heading">Readings</h2>
           <fieldset class="field-card">
-            <legend>Reading script</legend>
+            <legend>Script</legend>
             <div class="segmented">
               <label class="segment"
                 ><input type="radio" name="readingScript" value="hiragana" /><span
@@ -144,7 +161,7 @@
             <p class="hint">Only hiragana and katakana readings are supported.</p>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Reading visibility</legend>
+            <legend>Visibility</legend>
             <label class="check-row" for="hover-only">
               <span class="check-copy">
                 <span class="check-title">Show readings only on hover or focus</span>
@@ -161,7 +178,7 @@
         <section class="settings-section" aria-labelledby="dictionary-heading">
           <h2 id="dictionary-heading">Dictionary</h2>
           <fieldset class="field-card">
-            <legend>Dictionary tooltip</legend>
+            <legend>Tooltip</legend>
             <label class="check-row" for="show-individual-kanji">
               <span class="check-copy">
                 <span class="check-title"
@@ -176,7 +193,7 @@
             </label>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Tooltip position</legend>
+            <legend>Position</legend>
             <div class="segmented segmented-3">
               <label class="segment"
                 ><input type="radio" name="tooltipPlacement" value="near-word" /><span
@@ -216,7 +233,7 @@
       >
         <h2 id="site-appearance-heading">This site</h2>
         <p class="hint">
-          Override the reading colors, reading script, and hover-only visibility for
+          Override reading colors, script, and visibility for
           <strong id="site-appearance-host"></strong> only. Other pages follow the global
           appearance.
         </p>
@@ -235,7 +252,7 @@
         </div>
         <form id="site-appearance-form" autocomplete="off">
           <fieldset class="field-card">
-            <legend>Site profile</legend>
+            <legend>Profile</legend>
             <label class="check-row" for="site-profile-enabled">
               <span class="check-copy">
                 <span class="check-title">Use a custom appearance on this site</span>
@@ -248,10 +265,10 @@
             </label>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Furigana colors</legend>
+            <legend>Colors</legend>
             <p class="hint">Colors saved here apply to this site in the matching theme.</p>
             <div class="color-row">
-              <label for="site-light-color">Light theme furigana color</label>
+              <label for="site-light-color">Light theme</label>
               <div class="color-controls">
                 <input type="color" id="site-light-color" name="siteLightColor" />
                 <output class="color-value" id="site-light-color-value" for="site-light-color"
@@ -260,7 +277,7 @@
               </div>
             </div>
             <div class="color-row">
-              <label for="site-dark-color">Dark theme furigana color</label>
+              <label for="site-dark-color">Dark theme</label>
               <div class="color-controls">
                 <input type="color" id="site-dark-color" name="siteDarkColor" />
                 <output class="color-value" id="site-dark-color-value" for="site-dark-color"
@@ -270,7 +287,7 @@
             </div>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Reading script</legend>
+            <legend>Script</legend>
             <div class="segmented">
               <label class="segment"
                 ><input type="radio" name="siteReadingScript" value="hiragana" /><span
@@ -285,7 +302,7 @@
             </div>
           </fieldset>
           <fieldset class="field-card">
-            <legend>Reading visibility</legend>
+            <legend>Visibility</legend>
             <label class="check-row" for="site-hover-only">
               <span class="check-copy">
                 <span class="check-title">Show readings only on hover or focus</span>

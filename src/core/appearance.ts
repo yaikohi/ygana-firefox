@@ -1,9 +1,10 @@
 export const APPEARANCE_KEY = "appearance";
-export const APPEARANCE_VERSION = 2;
+export const APPEARANCE_VERSION = 3;
 
 export type ThemePreference = "light" | "dark";
 export type ReadingScript = "hiragana" | "katakana";
 export type ReadingStyle = "compact" | "comfortable" | "large";
+export type ReadingGap = "tight" | "balanced" | "airy";
 export type TooltipPlacement = "near-word" | "bottom-left" | "bottom-right";
 
 interface ReadingStyleMetrics {
@@ -11,7 +12,6 @@ interface ReadingStyleMetrics {
   fontWeight: string;
   paddingInline: string;
   borderRadius: string;
-  clearance: string;
 }
 
 export const READING_STYLE_PRESETS: Record<ReadingStyle, ReadingStyleMetrics> = {
@@ -20,22 +20,25 @@ export const READING_STYLE_PRESETS: Record<ReadingStyle, ReadingStyleMetrics> = 
     fontWeight: "500",
     paddingInline: "0.14em",
     borderRadius: "2px",
-    clearance: "0.22em",
   },
   comfortable: {
     fontSize: "0.62em",
     fontWeight: "600",
     paddingInline: "0.22em",
     borderRadius: "3px",
-    clearance: "0.32em",
   },
   large: {
     fontSize: "0.72em",
     fontWeight: "700",
     paddingInline: "0.30em",
     borderRadius: "4px",
-    clearance: "0.42em",
   },
+};
+
+export const READING_GAP_PRESETS: Record<ReadingGap, string> = {
+  tight: "0.4em",
+  balanced: "0.6em",
+  airy: "0.85em",
 };
 
 export interface AppearanceSettings {
@@ -44,6 +47,7 @@ export interface AppearanceSettings {
   darkColor: string;
   readingScript: ReadingScript;
   readingStyle: ReadingStyle;
+  readingGap: ReadingGap;
   hoverOnly: boolean;
   showIndividualKanji: boolean;
   tooltipPlacement: TooltipPlacement;
@@ -55,6 +59,7 @@ export const DEFAULT_APPEARANCE: AppearanceSettings = {
   darkColor: "#9ccaff",
   readingScript: "hiragana",
   readingStyle: "comfortable",
+  readingGap: "balanced",
   hoverOnly: true,
   showIndividualKanji: true,
   tooltipPlacement: "near-word",
@@ -78,6 +83,10 @@ export function isReadingStyle(value: unknown): value is ReadingStyle {
   return value === "compact" || value === "comfortable" || value === "large";
 }
 
+export function isReadingGap(value: unknown): value is ReadingGap {
+  return value === "tight" || value === "balanced" || value === "airy";
+}
+
 export function isHoverOnly(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
@@ -95,7 +104,7 @@ export function parseAppearance(value: unknown): AppearanceSettings {
     return { ...DEFAULT_APPEARANCE };
   }
   const stored = value as Record<string, unknown>;
-  const versioned = typeof stored.version === "number" && stored.version >= APPEARANCE_VERSION;
+  const versioned = typeof stored.version === "number" && stored.version >= 2;
   const theme = stored.theme === "auto" ? "light" : stored.theme;
   return {
     theme: isThemePreference(theme) ? theme : DEFAULT_APPEARANCE.theme,
@@ -111,6 +120,7 @@ export function parseAppearance(value: unknown): AppearanceSettings {
     readingStyle: isReadingStyle(stored.readingStyle)
       ? stored.readingStyle
       : DEFAULT_APPEARANCE.readingStyle,
+    readingGap: isReadingGap(stored.readingGap) ? stored.readingGap : DEFAULT_APPEARANCE.readingGap,
     hoverOnly:
       versioned && isHoverOnly(stored.hoverOnly) ? stored.hoverOnly : DEFAULT_APPEARANCE.hoverOnly,
     showIndividualKanji: isShowIndividualKanji(stored.showIndividualKanji)
