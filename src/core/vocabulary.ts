@@ -557,7 +557,7 @@ export function exportTsv(state: VocabularyState, scope: "all" | string): string
       escapeHtml(normalizeField(saved.meanings.join("; "))),
       emphasizeSentence(saved.sentence, saved.word),
       formatSource(saved.sourceTitle, saved.sourceUrl),
-      escapeHtml(formatTags(state, saved.word, saved.reading)),
+      formatTags(state, saved.word, saved.reading),
     ];
     rows.push(fields.join("\t"));
   }

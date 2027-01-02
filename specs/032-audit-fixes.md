@@ -15,7 +15,7 @@ As a reader who keeps many tabs open for months on Firefox and Chrome, I need li
 - [x] Private-window lookups are not written to automatic history when `browser.extension.inIncognitoContext` is true; explicit manual saves still work.
 - [x] No `web_accessible_resources` entry is declared or verified: dictionary payloads are loaded only by the background script through extension URLs, so pages cannot fetch them by extension ID; `modules/dictionary-assets.ts` no longer exports a web-accessible subset and the manifest verifier rejects any `web_accessible_resources` block.
 - [x] Anki TSV `Tags` replaces whitespace inside each list name with `_` and joins unique list names with single spaces, so names like `JLPT N3` import as one Anki tag.
-- [x] Every TSV field is HTML-escaped, including word, reading, meanings, sentence, source title/URL, and tags; the target word remains wrapped in `<b>…</b>` in the sentence field.
+- [x] Every TSV field is HTML-escaped, including word, reading, meanings, sentence, and source title/URL, while Tags stay plain text because Anki imports tags without HTML; the target word remains wrapped in `<b>…</b>` in the sentence field.
 - [x] The saved context sentence corresponds to the hovered occurrence of a word, not merely the first match in the paragraph.
 - [x] Kana-only dictionary checks are cached per page in the content script (`Map<string, Promise<boolean>>`), with failed lookups deleted so the next attempt can retry.
 - [x] The tooltip has a single dictionary lookup path: `lookupDictionary` (built from `lookupDictionaries` in tests) is required, and the test-only `getDictionary`/`getWordDictionary` in-page fallback is removed.
