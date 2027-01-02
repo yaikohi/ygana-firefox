@@ -1,6 +1,8 @@
 ruby.ygana-ruby {
   display: ruby !important;
   ruby-position: over !important;
+  ruby-align: start !important;
+  text-align: left !important;
   position: static !important;
 }
 
