@@ -311,6 +311,10 @@ select {
   margin-bottom: 20px;
 }
 
+.settings-section > h2 {
+  margin-bottom: 10px;
+}
+
 .settings-section > .hint {
   margin-bottom: 8px;
 }
@@ -332,7 +336,7 @@ select {
 }
 
 .field-card > .hint {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .field-card:has(input:disabled) legend,
