@@ -479,6 +479,87 @@ describe("dictionary tooltip", () => {
     tooltip.stop();
   });
 
+  it("pins bottom-right inside the layout viewport excluding scrollbars", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1000 });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 985,
+    });
+    Object.defineProperty(document.documentElement, "clientHeight", {
+      configurable: true,
+      value: 785,
+    });
+    try {
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.classList.contains("ygana-dictionary-tooltip")) {
+          return {
+            left: 0,
+            top: 0,
+            right: 200,
+            bottom: 100,
+            width: 200,
+            height: 100,
+            x: 0,
+            y: 0,
+            toJSON() {},
+          } as DOMRect;
+        }
+        if (this.classList.contains("ygana-ruby")) {
+          return {
+            left: 900,
+            top: 700,
+            right: 920,
+            bottom: 720,
+            width: 20,
+            height: 20,
+            x: 900,
+            y: 700,
+            toJSON() {},
+          } as DOMRect;
+        }
+        return {
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON() {},
+        } as DOMRect;
+      });
+      const tooltip = createDictionaryTooltip({
+        getDictionary,
+        getWordDictionary,
+        getReadingScript: () => script,
+        getShowIndividualKanji: () => showIndividualKanji,
+        getTooltipPlacement: () => "bottom-right",
+      });
+      tooltip.start();
+      const ruby = makeRuby("今日");
+      ruby.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+      await settle();
+
+      const element = tooltipElement();
+      expect(element?.style.left).toBe("777px");
+      expect(element?.style.top).toBe("677px");
+      tooltip.stop();
+    } finally {
+      Object.defineProperty(document.documentElement, "clientWidth", {
+        configurable: true,
+        value: 0,
+      });
+      Object.defineProperty(document.documentElement, "clientHeight", {
+        configurable: true,
+        value: 0,
+      });
+    }
+  });
+
   it("removes the tooltip and listeners on stop", async () => {
     const tooltip = createDictionaryTooltip({
       getDictionary,

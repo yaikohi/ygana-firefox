@@ -411,9 +411,10 @@ export function createDictionaryTooltip(options: DictionaryTooltipOptions): Dict
     const anchorRect = ruby.getBoundingClientRect();
     const tooltipRect = element.getBoundingClientRect();
     const view = doc.defaultView;
+    const root = doc.documentElement;
     const viewport = {
-      width: view?.innerWidth ?? doc.documentElement.clientWidth,
-      height: view?.innerHeight ?? doc.documentElement.clientHeight,
+      width: root.clientWidth || view?.innerWidth || 0,
+      height: root.clientHeight || view?.innerHeight || 0,
     };
     const anchorWidth = anchorRect.width || anchorRect.right - anchorRect.left;
     const tooltipWidth = tooltipRect.width || element.offsetWidth;
