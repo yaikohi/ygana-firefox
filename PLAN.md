@@ -160,6 +160,10 @@ Pi practice:
 
 Verify: `nix build .#ygana` succeeds offline; artifact loads in Firefox; home-manager module evaluates via a minimal test config; `task check` still passes.
 
+## After 1.0.0
+
+- [ ] Multilingual word lookup: add offline language packs for Dutch and Persian with English glosses, language selection, tokenization/normalisation (including Persian RTL and ZWNJ handling), and reuse of the dictionary tooltip and vocabulary saving; create a spec when picked up
+
 ## Later / backlog
 
 - [x] Chrome build (WXT multi-browser), then package/distribute ([spec](specs/019-chrome-mv3-support.md))
