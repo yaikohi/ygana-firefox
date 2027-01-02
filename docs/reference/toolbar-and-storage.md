@@ -48,7 +48,7 @@ The page uses the same Fogged Glass shell and is grouped into **Appearance on we
 
 - **Preview**: always shows readings, even when hover-only is enabled, and updates with theme, colors, reading style, furigana gap, reading script, and visibility settings using the same CSS variables as on-page readings.
 - **Theme**: explicit `Light` or `Dark` (default `Light`). The selected theme applies to the popup/options shell and on-page furigana and dictionary tooltip surfaces; it does not follow `prefers-color-scheme`.
-- **Colors**: native color inputs for **Light theme furigana color** and **Dark theme furigana color**, with hex readouts beside them. Readings use an opaque backing matched to the selected light or dark theme. The on-page dictionary tooltip uses an opaque theme surface (`#f7fbfa` in light, `#10201e` in dark) with high-contrast text.
+- **Colors**: native color inputs for **Light theme** and **Dark theme**, with hex readouts beside them. Readings use an opaque backing matched to the selected light or dark theme. The on-page dictionary tooltip uses an opaque theme surface (`#f7fbfa` in light, `#10201e` in dark) with high-contrast text.
 - **Style**: **Compact**, **Comfortable** (default), or **Large**, changing reading size, weight, inline padding, and radius. The three presets are `compact` (`0.55em` / `500` / `0.14em` / `2px`), `comfortable` (`0.62em` / `600` / `0.22em` / `3px`), and `large` (`0.72em` / `700` / `0.30em` / `4px`).
 - **Furigana gap**: **Tight** (`0.4em`), **Balanced** (`0.6em`, default), or **Airy** (`0.85em`) block-end clearance between base text and readings; it follows the page writing direction in horizontal and vertical text.
 - **Script**: `Hiragana` (default) or `Katakana` for furigana readings.
