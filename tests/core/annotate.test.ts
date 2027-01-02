@@ -178,8 +178,9 @@ describe("planTextRun", () => {
     ]);
   });
 
-  it("leaves auxiliary and subsidiary suru untouched in noun + suru compounds", () => {
-    const hasEntry = (word: string) => ["する", "なる", "勉強"].includes(word);
+  it("leaves auxiliary and grammaticalized verb constructions untouched", () => {
+    const hasEntry = (word: string) =>
+      ["する", "なる", "しれる", "くださる", "勉強"].includes(word);
     expect(
       planTextRun(
         ["日本語を勉強する。"],
@@ -217,22 +218,221 @@ describe("planTextRun", () => {
 
     expect(
       planTextRun(
-        ["ようになる"],
+        ["本を読むようになる。"],
         [
-          { surface_form: "よう", reading: "ヨウ", pos: "名詞" },
-          { surface_form: "に", reading: "ニ", pos: "助詞" },
+          {
+            surface_form: "本",
+            reading: "ホン",
+            basic_form: "本",
+            pos: "名詞",
+            pos_detail_1: "一般",
+          },
+          { surface_form: "を", reading: "ヲ", pos: "助詞", pos_detail_1: "格助詞" },
+          {
+            surface_form: "読む",
+            reading: "ヨム",
+            basic_form: "読む",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          {
+            surface_form: "よう",
+            reading: "ヨウ",
+            basic_form: "よう",
+            pos: "名詞",
+            pos_detail_1: "非自立",
+          },
+          { surface_form: "に", reading: "ニ", pos: "助詞", pos_detail_1: "格助詞" },
           {
             surface_form: "なる",
             reading: "ナル",
             basic_form: "なる",
             pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "本", reading: "ほん" },
+        { kind: "text", text: "を" },
+        { kind: "ruby", text: "読む", reading: "よむ" },
+        { kind: "text", text: "よう" },
+        { kind: "text", text: "に" },
+        { kind: "text", text: "なる" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["本を読むようとする。"],
+        [
+          { surface_form: "本", reading: "ホン", basic_form: "本", pos: "名詞" },
+          { surface_form: "を", reading: "ヲ", pos: "助詞" },
+          {
+            surface_form: "読む",
+            reading: "ヨム",
+            basic_form: "読む",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          {
+            surface_form: "よう",
+            reading: "ヨウ",
+            basic_form: "よう",
+            pos: "名詞",
             pos_detail_1: "非自立",
           },
+          { surface_form: "と", reading: "ト", pos: "助詞", pos_detail_1: "格助詞" },
+          {
+            surface_form: "する",
+            reading: "スル",
+            basic_form: "する",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "本", reading: "ほん" },
+        { kind: "text", text: "を" },
+        { kind: "ruby", text: "読む", reading: "よむ" },
+        { kind: "text", text: "よう" },
+        { kind: "text", text: "と" },
+        { kind: "text", text: "する" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["明日は雨かもしれない。"],
+        [
+          {
+            surface_form: "明日",
+            reading: "アシタ",
+            basic_form: "明日",
+            pos: "名詞",
+            pos_detail_1: "副詞可能",
+          },
+          { surface_form: "は", reading: "ハ", pos: "助詞", pos_detail_1: "係助詞" },
+          {
+            surface_form: "雨",
+            reading: "アメ",
+            basic_form: "雨",
+            pos: "名詞",
+            pos_detail_1: "一般",
+          },
+          { surface_form: "かも", reading: "カモ", pos: "助詞", pos_detail_1: "副助詞" },
+          {
+            surface_form: "しれ",
+            reading: "シレ",
+            basic_form: "しれる",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "ない", reading: "ナイ", basic_form: "ない", pos: "助動詞" },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "明日", reading: "あした" },
+        { kind: "text", text: "は" },
+        { kind: "ruby", text: "雨", reading: "あめ" },
+        { kind: "text", text: "かも" },
+        { kind: "text", text: "しれ" },
+        { kind: "text", text: "ない" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["ください。"],
+        [
+          {
+            surface_form: "ください",
+            reading: "クダサイ",
+            basic_form: "くださる",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
         ],
         "hiragana",
         hasEntry,
       ),
     ).toEqual([null]);
+  });
+
+  it("keeps ordinary kana content verbs that resemble grammaticalized forms", () => {
+    const hasEntry = (word: string) => ["なる", "しれる"].includes(word);
+    expect(
+      planTextRun(
+        ["春になる。"],
+        [
+          {
+            surface_form: "春",
+            reading: "ハル",
+            basic_form: "春",
+            pos: "名詞",
+            pos_detail_1: "一般",
+          },
+          { surface_form: "に", reading: "ニ", pos: "助詞", pos_detail_1: "格助詞" },
+          {
+            surface_form: "なる",
+            reading: "ナル",
+            basic_form: "なる",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "ruby", text: "春", reading: "はる" },
+        { kind: "text", text: "に" },
+        { kind: "kana", text: "なる", word: "なる" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
+
+    expect(
+      planTextRun(
+        ["しれる。"],
+        [
+          {
+            surface_form: "しれる",
+            reading: "シレル",
+            basic_form: "しれる",
+            pos: "動詞",
+            pos_detail_1: "自立",
+          },
+          { surface_form: "。", reading: "。", pos: "記号" },
+        ],
+        "hiragana",
+        hasEntry,
+      ),
+    ).toEqual([
+      [
+        { kind: "kana", text: "しれる", word: "しれる" },
+        { kind: "text", text: "。" },
+      ],
+    ]);
   });
 
   it("ignores kana tokens that are not content words, too short, or not in JMdict", () => {

@@ -22,26 +22,59 @@ function kanaBasicWord(token: Token): string | null {
   return basic;
 }
 
+function isVerbForm(token: Token, form: string): boolean {
+  return token.surface_form === form || token.basic_form?.trim() === form;
+}
+
 function isAuxiliarySuru(token: Token, previous: Token | undefined): boolean {
-  const basic = token.basic_form?.trim();
-  if (token.surface_form !== "する" && basic !== "する") return false;
+  if (!isVerbForm(token, "する")) return false;
   return previous?.pos === "名詞" && previous.pos_detail_1 === "サ変接続";
 }
 
-function isKanaWordToken(token: Token, previous?: Token): boolean {
+function isNonIndependentNoun(token: Token | undefined): boolean {
+  return token?.pos === "名詞" && token.pos_detail_1 === "非自立";
+}
+
+function isGrammaticalizedVerb(
+  token: Token,
+  previous: Token | undefined,
+  previousPrevious: Token | undefined,
+): boolean {
+  if (isAuxiliarySuru(token, previous)) return true;
+  if (isVerbForm(token, "なる") || isVerbForm(token, "する")) {
+    const followsNonIndependentNoun =
+      previous?.surface_form === "に" && isNonIndependentNoun(previousPrevious);
+    if (followsNonIndependentNoun) return true;
+    if (
+      isVerbForm(token, "する") &&
+      previous?.surface_form === "と" &&
+      isNonIndependentNoun(previousPrevious)
+    )
+      return true;
+  }
+  if (isVerbForm(token, "しれる") && previous?.surface_form === "かも") return true;
+  return token.surface_form === "ください";
+}
+
+function isKanaWordToken(token: Token, previous?: Token, previousPrevious?: Token): boolean {
   const surface = token.surface_form;
   if (surface.length < 2 || !isKanaOnly(surface) || !KANA_CONTENT_POS.has(token.pos ?? ""))
     return false;
   if (token.pos_detail_1 === "非自立") return false;
-  return !isAuxiliarySuru(token, previous);
+  return !isGrammaticalizedVerb(token, previous, previousPrevious);
+}
+
+function isKanaWordAt(tokens: readonly Token[], index: number): boolean {
+  return isKanaWordToken(tokens[index]!, tokens[index - 1], tokens[index - 2]);
 }
 
 function resolveKanaWord(
-  token: Token,
+  tokens: readonly Token[],
+  index: number,
   hasEntry: (word: string) => boolean,
-  previous?: Token,
 ): string | null {
-  if (!isKanaWordToken(token, previous)) return null;
+  if (!isKanaWordAt(tokens, index)) return null;
+  const token = tokens[index]!;
   const basic = kanaBasicWord(token);
   if (basic && hasEntry(basic)) return basic;
   if (hasEntry(token.surface_form)) return token.surface_form;
@@ -52,7 +85,7 @@ export function collectKanaCandidates(tokens: readonly Token[]): string[] {
   const words = new Set<string>();
   for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index]!;
-    if (!isKanaWordToken(token, tokens[index - 1])) continue;
+    if (!isKanaWordAt(tokens, index)) continue;
     const basic = kanaBasicWord(token);
     if (basic) words.add(basic);
     words.add(token.surface_form);
@@ -101,9 +134,7 @@ export function planTextRun(
             ? toKatakana(token.reading)
             : toHiragana(token.reading)
           : "";
-        const kanaWord = hasKanaEntry
-          ? resolveKanaWord(token, hasKanaEntry, tokens[tokenIndex - 1])
-          : null;
+        const kanaWord = hasKanaEntry ? resolveKanaWord(tokens, tokenIndex, hasKanaEntry) : null;
         if (kanaWord) {
           results[i]!.segments.push({ kind: "kana", text: surface, word: kanaWord });
           results[i]!.annotatable = true;

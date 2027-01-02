@@ -96,6 +96,12 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
     kanaStaticText,
     kanaSuruCompoundText,
     kanaSuruCompoundExpected,
+    kanaYouNiNaruText,
+    kanaYouNiNaruExpected,
+    kanaKamoShirenaiText,
+    kanaKamoShirenaiExpected,
+    kanaKudasaiText,
+    kanaKudasaiExpected,
     kanaNoEntryText,
     kanaCodeText,
     dynamicKanaText,
@@ -564,6 +570,33 @@ export async function runScenarios({ client, page, urls, fixtureHandle }) {
   assert.equal(kanaSuruCompoundState?.baseText, kanaSuruCompoundText, "noun + suru base text");
   assert.equal(kanaSuruCompoundState?.kanaCount, 0, "auxiliary suru is not wrapped");
   assert.equal(kanaSuruCompound.rubyCount, 2, "noun + suru keeps kanji rubies");
+
+  const kanaAuxiliaryCases = [
+    ["#kana-you-ni-naru", "you-ni-naru", kanaYouNiNaruText, kanaYouNiNaruExpected],
+    ["#kana-kamo-shirenai", "kamo-shirenai", kanaKamoShirenaiText, kanaKamoShirenaiExpected],
+    ["#kana-kudasai", "kudasai", kanaKudasaiText, kanaKudasaiExpected],
+  ];
+  for (const [selector, label, text, expected] of kanaAuxiliaryCases) {
+    const state = await page.waitForState(
+      `kana auxiliary ${label} annotations`,
+      selector,
+      expected,
+    );
+    const detail = await client.execute(`
+      const root = document.querySelector(${JSON.stringify(selector)});
+      const clone = root?.cloneNode(true);
+      clone?.querySelectorAll("rt").forEach((rt) => rt.remove());
+      return root
+        ? {
+            baseText: clone?.textContent ?? null,
+            kanaCount: root.querySelectorAll("span.ygana-kana").length,
+          }
+        : null;
+    `);
+    assert.equal(detail?.baseText, text, `${label} base text`);
+    assert.equal(detail?.kanaCount, 0, `${label} is not wrapped`);
+    assert.equal(state.rubyCount, expected.length, `${label} keeps kanji rubies`);
+  }
 
   const kanaFocused = await client.execute(`
     const kana = document.querySelector("#kana-static span.ygana-kana");
